@@ -85,6 +85,7 @@ Endpoints:
 - `GET /cases?limit=50`
 - `GET /cases?router=<label>&limit=50`
 - `GET /summary/<case_id>`
+- `GET /performance/<case_id>`
 - `GET /usecases`
 - `GET /evaluation`
 - `GET /selfcheck`

@@ -389,4 +389,19 @@ Request Reader
 ## 29. Cross-Origin CORS and CI
 
 - **Files:** `code/app_backend.py`, `.github/workflows/ci.yml`.
-- **What it does:** Adds CORS response headers and `OPTIONS` preflight handling for cross-origin API clients. CI compiles the backend, runs selftest and sample audit, generates full output, and evaluates it on pushes and pull requests with Python 3.11; no secrets are configured.
+- **What it does:** Adds CORS response headers and `OPTIONS` preflight handling for cross-origin API clients. CI compiles the backend, runs selftest, campaign performance selftest, and sample audit, generates full output, and evaluates it on pushes and pull requests with Python 3.11; no secrets are configured.
+
+## 30. Campaign Performance Calculator
+
+- **File:** `code/campaign_performance.py`
+- **What it does:** Builds cutoff-safe performance totals and per-ad/per-scope rows from `delivery_report`, `outcome_reports`, `secondary_reports`, eligible scopes, and scope caps.
+- **Rules:**
+  - Uses only eligible scopes.
+  - Uses delivery records with `delivery_date <= as_of`.
+  - Uses outcome and secondary records that are visible and settled by `as_of`.
+  - Reports `Unavailable` for missing or pending values and `No confirmed data yet` when no visible delivery history exists.
+  - Computes impressions, clicks, CTR, spend, qualifying outcomes, primary metric with status, and secondary metric with operator, limit, and Pass/Fail status.
+  - Supplies recommended next-test guidance for fresh or pending-data cases.
+- **API:** `GET /performance/<case_id>`.
+- **Self-check:** `code/performance_selftest.py` verifies real net-value math, confirmed cost-per-outcome data, and the fresh-client safe state.
+- **Connects to:** Case Router for case context, Creative Recommendation Builder for fresh-client guidance, and the JSON API for read-only delivery.

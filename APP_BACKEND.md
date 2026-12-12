@@ -36,6 +36,16 @@ Returns case IDs filtered by router label, such as `ab_test` or `net_value`.
 
 Returns request metadata and router label for one case.
 
+### `GET /performance/<case_id>`
+
+Returns cutoff-safe Campaign Performance data for one case.
+
+- `data_status` is `Confirmed (as of <date>)` or `No confirmed data yet`.
+- `summary` contains impressions, clicks, CTR, spend USD, qualifying outcomes, primary goal metric with status, and secondary safety metric with operator, limit, and Pass/Fail status.
+- `rows` contains the same fields per ad and scope, plus evidence IDs and scope cap.
+- `next_test` gives the recommended test and the result that would justify spending.
+- Values come only from eligible scopes and records visible and settled by the request `as_of` cutoff. Missing or pending values are `Unavailable`; they are never guessed.
+
 ### `GET /usecases`
 
 Returns total case counts by router label and objective.

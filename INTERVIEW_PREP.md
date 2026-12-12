@@ -94,6 +94,7 @@ Use this document during the 30-minute AI interview. Keep answers short, specifi
 - `/cases?limit=50`
 - `/cases?router=<label>&limit=50`
 - `/summary/<case_id>`
+- `/performance/<case_id>`
 - `/usecases`
 - `/evaluation`
 - `/selfcheck`
@@ -108,6 +109,7 @@ Use this document during the 30-minute AI interview. Keep answers short, specifi
 - The evaluator checks the nested JSON structures and accepts either `estimated_cost_usd` or `estimated_test_cost_usd` for proposed test economics.
 - The API returns CORS headers and handles OPTIONS preflight, enabling `ui-templates/06-api-connected.html`. The page has no external assets or browser storage.
 - GitHub Actions uses Python 3.11 to compile, self-test, audit, generate, and evaluate on pushes and pull requests.
+- Campaign Performance is a read-only feature: it aggregates eligible delivery, outcome, and secondary records visible by the request cutoff, then exposes the result through `GET /performance/<case_id>` without changing `output.csv`.
 
 ## Honest limitations
 

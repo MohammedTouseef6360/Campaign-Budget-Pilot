@@ -311,6 +311,25 @@ Health check
 - Add authentication only if the service is exposed beyond the local machine.
 - CORS is implemented for the local demo. Add authentication before exposing the service beyond a trusted local environment.
 
+## 21. Feature Buttons section
+
+- **Purpose:** Provide standalone tools in a visually distinct section, separate from the main navigation/tabs and from plan, evidence, creative, or comparison controls.
+- **Placement:** A dedicated section labelled `Feature Buttons`, placed after the main dashboard panels.
+- **Button:** `Campaign Performance`.
+- **Behavior:** Clicking the button opens the dedicated Campaign Performance panel; clicking again hides it.
+- **Rule:** Do not mix this button into existing plan/evidence/creative/comparison controls.
+
+## 22. Campaign Performance panel
+
+- **Backend connection:** `GET /performance/<case_id>`
+- **What it shows:**
+  - overall summary: impressions, clicks, CTR, spend USD, qualifying outcomes, primary goal metric with status, secondary safety metric with operator/limit and Pass/Fail status, and data status;
+  - per-ad/per-scope rows with the same metrics and evidence IDs;
+  - `Confirmed (as of <date>)` when settled records are visible by the request cutoff;
+  - `No confirmed data yet` plus recommended next test and decision rule when no reliable history exists;
+  - `Unavailable` for missing or pending values instead of guessed numbers.
+- **Behavior:** Use the backend response as the only source of performance numbers. The frontend must not recalculate eligibility, caps, cutoffs, or final metrics.
+
 ## UI design templates
 
-The standalone connected demo is `ui-templates/06-api-connected.html`; its endpoint and dependency details are in `ui-templates/README.md`.
+The standalone connected demo is `ui-templates/06-api-connected.html`; its endpoint and dependency details are in `ui-templates/README.md`. All six templates include the separate `Feature Buttons` section and the `Campaign Performance` button.

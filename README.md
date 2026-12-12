@@ -34,8 +34,9 @@ Code calculates, filters, validates, and writes.
 - Worked sample allocation match: **37/37**
 - Local evaluator summary: **0 review cases**
 - Local evaluator errors: **0 budget, 0 cap, 0 eligibility, 0 funded-limit failures**
-- Backend API: implemented and tested
+- Backend API: implemented and tested, including Campaign Performance
 - Self-check: `py code/selftest.py`
+- Campaign Performance self-check: `py code/performance_selftest.py`
 - Codex verification: `CODEX_VERIFICATION.md` — final verdict **PASS**
 - Hidden HackerRank scores: **unknown until official evaluation**
 
@@ -47,7 +48,7 @@ Code calculates, filters, validates, and writes.
 |---|---|
 | `code/` | Python backend, evaluator, CLI, API, and self-check |
 | `dataset/` | Provided challenge data and campaign briefs |
-| `ui-templates/` | Standalone API-connected browser demo |
+| `ui-templates/` | Five design templates plus the API-connected browser demo |
 | `agent-trace/` | Staged coding-agent traces |
 | `output.csv` | Generated 500-row predictions |
 | `code.zip` | Submission code archive |
@@ -93,6 +94,8 @@ The evaluator and self-check sit beside the chain and verify the output after ge
 | `code/data_layer.py` | CSV/SQLite loading and case assembly |
 | `code/case_router.py` | Case-type classification |
 | `code/request_features.py` | Test cost and timing extraction |
+| `code/campaign_performance.py` | Cutoff-safe performance totals and ad/scope breakdown |
+| `code/performance_selftest.py` | Performance calculator self-check |
 | `code/decision_engine.py` | Options, scoring, allocation, comparisons, evidence, rationale |
 | `code/evaluator.py` | Final gate and full-output evaluation |
 | `code/main.py` | CLI runner |
@@ -196,6 +199,9 @@ py code/main.py --evaluate
 
 # Verify worked sample allocations
 py code/selftest.py
+
+# Verify Campaign Performance calculations
+py code/performance_selftest.py
 ```
 
 The generated full submission is written to `output.csv`.
@@ -218,6 +224,7 @@ Endpoints:
 | GET | `/cases?limit=50` | List case IDs |
 | GET | `/cases?router=<label>&limit=50` | Filter case IDs by router label |
 | GET | `/summary/<case_id>` | Request metadata and router label |
+| GET | `/performance/<case_id>` | Campaign Performance summary and ad/scope breakdown |
 | GET | `/usecases` | Counts by router and objective |
 | GET | `/evaluation` | Evaluation summary and report availability |
 | GET | `/selfcheck` | Run the sample self-check in memory |

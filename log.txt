@@ -694,3 +694,23 @@ Repo Root: F:\0touseefeng\hackathon\hackerrank\hackerrank-orchestrate-december26
 Branch: unavailable (checkout is not a Git repository)
 Worktree: main checkout
 Parent Agent: none
+
+## [2026-12-13T01:35:00Z] CAMPAIGN PERFORMANCE FEATURE
+
+User Prompt:
+Add Campaign Performance with a separate Feature Buttons section, dedicated button, overall and per-ad/per-scope metrics, cutoff-safe data rules, safe fresh-client states, and an API/UI implementation without changing the output.csv schema.
+
+Agent Response Summary:
+Added a cutoff-safe backend calculator and API endpoint, inserted a separate Feature Buttons section and Campaign Performance panel into all six templates, wired the API-connected demo to real data, added a dedicated self-test, updated docs and CI, and visually verified the live panel.
+
+Actions:
+- Added code/campaign_performance.py and code/performance_selftest.py.
+- Added GET /performance/<case_id> with CORS support.
+- Inserted Feature Buttons and Campaign Performance panel into all six UI templates.
+- Verified case_36 real metrics in browser and confirmed the panel layout visually.
+- Updated README, APP_BACKEND.md, BACKEND_FEATURE_MAP.md, FRONTEND_FEATURE_MAP.md, HACKATHON_NOTES.md, TODO.md, INTERVIEW_PREP.md, ui-templates/README.md, and CI.
+- Ran compile, performance self-test, backend self-test, sample audit, evaluator, and secret audit.
+
+Context:
+tool=Command Code
+branch=main; no external APIs called; output.csv schema unchanged.

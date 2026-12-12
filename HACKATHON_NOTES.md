@@ -974,3 +974,24 @@ Codex created five UI design templates under `ui-templates/` with unique layouts
 - Enabled CORS and OPTIONS preflight handling in the JSON API. Added the self-contained `ui-templates/06-api-connected.html` local demo.
 - Added `.github/workflows/ci.yml` for compileall, selftest, sample audit, full run, and evaluation on push/PR using Python 3.11.
 - Documentation updated across README, API guide, feature maps, TODO, and interview notes. No UI-specific material was added to the backend feature map.
+
+## 37. Campaign Performance feature
+
+Added a separate Campaign Performance capability without changing the required `output.csv` schema.
+
+Backend:
+
+- `code/campaign_performance.py` computes cutoff-safe performance from eligible scopes, delivery dates, settled outcome reports, and settled secondary reports.
+- The response includes overall impressions, clicks, CTR, spend USD, qualifying outcomes, primary goal metric with status, secondary safety metric with operator/limit/Pass-Fail, per-ad/per-scope rows, evidence IDs, scope caps, data status, and next-test guidance.
+- Missing or pending values are `Unavailable`; no confirmed history produces `No confirmed data yet` instead of guessed numbers.
+- `GET /performance/<case_id>` exposes the feature through the JSON API with CORS support.
+- `code/performance_selftest.py` verifies real net-value math, confirmed cost-per-outcome data, and a synthetic fresh-client safe state. It passes 12/12 checks.
+
+UI:
+
+- All six templates include a visually separate `Feature Buttons` section with a dedicated `Campaign Performance` button and a hidden dedicated panel.
+- The five design templates show safe mock/empty-state guidance.
+- `ui-templates/06-api-connected.html` fetches real `/performance/<case_id>` data for the selected case and renders summary cards, per-ad/per-scope rows, evidence, and next-test guidance.
+- Visual verification confirmed the button section is distinct and the panel renders real `case_36` values correctly.
+
+Verification after the feature: performance self-test 12/12, backend self-test 37/37, sample audit 37/37 allocations, evaluator 500 cases with zero errors.

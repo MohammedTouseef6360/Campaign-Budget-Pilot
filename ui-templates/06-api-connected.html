@@ -7,7 +7,20 @@
 <section><h2>Backend connection</h2><div class="row"><div><label for="baseUrl">API base URL</label><input id="baseUrl" value="http://127.0.0.1:8765" inputmode="url" autocomplete="url"></div><button id="connect">Check connection</button></div><p id="health" class="status" role="status">Not checked yet.</p></section>
 <div class="grid"><section><h2>Router and objective summary</h2><div id="usecases" class="status">Connect to load case totals.</div></section><section><h2>Selected case summary</h2><div id="summary" class="status">Choose a case or enter a case ID.</div></section></div>
 <section><h2>Case list</h2><div id="cases" class="status">Connect to load cases.</div></section><section><h2>Open a case</h2><div class="row"><div><label for="caseId">Case ID</label><input id="caseId" placeholder="For example: case_36"></div><button id="loadPlan">Load plan</button></div><p id="planStatus" class="status" role="status"></p></section>
-<section><h2>Campaign plan</h2><div id="plan" class="status">A case plan will appear here.</div></section><footer>Settings are not saved in browser storage.</footer></main>
+<section><h2>Campaign plan</h2><div id="plan" class="status">A case plan will appear here.</div></section><footer>Settings are not saved in browser storage.</footer>
+<section id="feature-buttons" aria-labelledby="feature-buttons-title" style="margin:22px 0;padding:16px;border:2px dashed #8aa0b2;border-radius:14px;background:#f6f9fb;color:#172b36">
+  <h2 id="feature-buttons-title" style="margin:0 0 6px;font-size:1.05rem">Feature Buttons</h2>
+  <p style="margin:0 0 12px;color:#536975">Standalone tools that are separate from the main dashboard sections.</p>
+  <button type="button" id="cp-performance-button" onclick="cpOpenPerformance()" style="border:0;border-radius:8px;padding:10px 14px;background:#0b6e68;color:#fff;font-weight:700;cursor:pointer">Campaign Performance</button>
+</section>
+<section id="campaign-performance-panel" aria-labelledby="cp-title" hidden style="margin:14px 0;padding:18px;border:1px solid #cbd8de;border-radius:14px;background:#fff;color:#172b36">
+  <h2 id="cp-title" style="margin:0 0 8px">Campaign Performance</h2>
+  <p id="cp-status" style="color:#536975;margin:0 0 14px">No confirmed data yet</p>
+  <div id="cp-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px"></div>
+  <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th>Ad / Scope</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Spend</th><th>Outcomes</th><th>Primary</th><th>Secondary</th><th>Data status</th></tr></thead><tbody id="cp-rows"></tbody></table></div>
+  <div id="cp-next-test" style="margin-top:14px"></div>
+</section>
+</main>
 <script>
 const $=id=>document.getElementById(id),base=()=>$('baseUrl').value.trim().replace(/\/+$/,'');
 async function api(path){const r=await fetch(base()+path,{headers:{Accept:'application/json'}}),d=await r.json();if(!r.ok)throw Error(d.error||`HTTP ${r.status}`);return d}
@@ -18,4 +31,43 @@ async function cases(){const el=$('cases');try{const d=await api('/cases?limit=5
 async function usecases(){const el=$('usecases');try{const d=await api('/usecases');el.replaceChildren();const p=document.createElement('p');p.textContent=`${d.cases} scored cases`;el.append(p);for(const [title,items] of [['By router',d.by_router],['By objective',d.by_objective]]){const h=document.createElement('strong'),ul=document.createElement('ul');h.textContent=title;for(const [name,n] of Object.entries(items)){const li=document.createElement('li');li.textContent=`${name}: ${n}`;ul.append(li)}el.append(h,ul)}}catch(e){error(el,e)}}
 async function plan(){const id=$('caseId').value.trim();if(!id)return;const status=$('planStatus'),target=$('plan');status.textContent='Loading summary and plan…';status.className='status';try{const [s,p]=await Promise.all([api('/summary/'+encodeURIComponent(id)),api('/plan/'+encodeURIComponent(id))]);$('summary').replaceChildren();for(const [k,v] of Object.entries({Case:s.case_id,Router:s.router,Objective:s.objective,Budget:`$${Number(s.budget_usd).toLocaleString()}`,Cutoff:s.as_of})){const line=document.createElement('p'),strong=document.createElement('strong');line.className='summary-line';strong.textContent=k+': ';line.append(strong,document.createTextNode(v));$('summary').append(line)}target.replaceChildren();const overview=document.createElement('p');overview.textContent=`${JSON.parse(p.allocations_json).length} funded placement(s) · $${Number(p.unallocated_budget_usd).toLocaleString()} unallocated`;target.append(overview);const grid=document.createElement('div');grid.className='plan-grid';for(const [title,data] of [['Allocations',JSON.parse(p.allocations_json)],['Decision metrics',JSON.parse(p.decision_metrics_json).slice(0,5)],['Evidence',JSON.parse(p.evidence_refs_json)],['Comparisons',JSON.parse(p.comparisons_json)],['Creative recommendations',JSON.parse(p.creative_recommendations_json)],['Rationale',p.rationale]])jsonPanel(grid,title,data);target.append(grid);status.textContent='Plan loaded.'}catch(e){error(status,e);target.textContent='Could not load this case plan.'}}
 $('connect').onclick=connect;$('loadPlan').onclick=plan;$('caseId').addEventListener('keydown',e=>{if(e.key==='Enter')plan()});
-</script></body></html>
+</script><script>window.cpMode='api';</script>
+<script>
+function cpEscape(value){return String(value ?? 'Unavailable').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function cpValue(value,suffix){return value===null||value===undefined?'Unavailable':cpEscape(value)+(suffix||'')}
+function cpOpenPerformance(){
+  const panel=document.getElementById('campaign-performance-panel');
+  if(!panel)return;
+  panel.hidden=!panel.hidden;
+  if(panel.hidden)return;
+  if(window.cpMode==='api'){cpLoadPerformance();return}
+  document.getElementById('cp-status').textContent='No confirmed data yet';
+  document.getElementById('cp-summary').innerHTML='';
+  document.getElementById('cp-rows').innerHTML='<tr><td colspan="9">This design template uses mock data. Open 06-api-connected.html with the backend running to see real case performance.</td></tr>';
+  document.getElementById('cp-next-test').textContent='Connect to the backend to load the recommended next test.';
+}
+async function cpLoadPerformance(){
+  const status=document.getElementById('cp-status'),caseId=document.getElementById('caseId');
+  const id=caseId&&caseId.value?caseId.value.trim():'case_36';
+  const root=typeof base==='function'?base():'http://127.0.0.1:8765';
+  status.textContent='Loading campaign performance for '+id+'...';
+  try{
+    const response=await fetch(root+'/performance/'+encodeURIComponent(id),{headers:{Accept:'application/json'}});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||('HTTP '+response.status));
+    const s=data.summary||{};
+    document.getElementById('cp-status').textContent=data.data_status||'No confirmed data yet';
+    document.getElementById('cp-summary').innerHTML=[
+      ['Impressions',cpValue(s.impressions)],['Clicks',cpValue(s.clicks)],['CTR',cpValue(s.ctr_pct,'%')],
+      ['Spend',cpValue(s.spend_usd,' USD')],['Outcomes',cpValue(s.qualifying_outcomes)],
+      ['Primary',cpValue(s.primary&&s.primary.value)+' ('+cpValue(s.primary&&s.primary.status)+')'],
+      ['Secondary',cpValue(s.secondary&&s.secondary.value)+'% '+cpValue(s.secondary&&s.secondary.operator)+' '+cpValue(s.secondary&&s.secondary.limit)+'% ('+cpValue(s.secondary&&s.secondary.status)+')']
+    ].map(([k,v])=>'<div style="border:1px solid #d7e1e5;border-radius:9px;padding:10px"><strong>'+cpEscape(k)+'</strong><br>'+v+'</div>').join('');
+    const rows=data.rows||[];
+    document.getElementById('cp-rows').innerHTML=rows.length?rows.map(r=>'<tr><td>'+cpEscape(r.ad_variant_id)+'<br><span style="color:#536975">'+cpEscape(r.scope&&r.scope.scope_id)+'</span></td><td>'+cpValue(r.impressions)+'</td><td>'+cpValue(r.clicks)+'</td><td>'+cpValue(r.ctr_pct,'%')+'</td><td>'+cpValue(r.spend_usd,' USD')+'</td><td>'+cpValue(r.qualifying_outcomes)+'</td><td>'+cpValue(r.primary&&r.primary.value)+' '+cpValue(r.primary&&r.primary.unit)+' ('+cpValue(r.primary&&r.primary.status)+')</td><td>'+cpValue(r.secondary&&r.secondary.value)+'% '+cpValue(r.secondary&&r.secondary.status)+'</td><td>'+cpEscape(r.data_status)+'</td></tr>').join(''):'<tr><td colspan="9">No confirmed data yet</td></tr>';
+    const next=data.next_test||{};
+    document.getElementById('cp-next-test').innerHTML='<strong>Recommended next test:</strong> '+cpEscape(next.recommended_test||next.proposed_change||'Unavailable')+'<br><strong>Decision rule:</strong> '+cpEscape(next.decision_rule||'Unavailable');
+  }catch(e){status.textContent='Could not load campaign performance: '+(e.message||e)}
+}
+</script>
+</body></html>

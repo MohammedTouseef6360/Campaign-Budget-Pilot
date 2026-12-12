@@ -83,3 +83,14 @@
 - [x] Add browser CORS/preflight support and document the local API demo.
 - [x] Add standalone API-connected browser page with no external dependencies or storage.
 - [x] Add Python 3.11 GitHub Actions checks for compile, selftest, audit, full generation, and evaluation.
+
+## Campaign Performance feature
+
+- [x] Add cutoff-safe backend calculator for impressions, clicks, CTR, spend, outcomes, primary metric, and secondary metric.
+- [x] Add per-ad/per-scope breakdown, data status, evidence IDs, scope caps, and next-test guidance.
+- [x] Add `GET /performance/<case_id>` API endpoint.
+- [x] Add a visually separate Feature Buttons section with a dedicated Campaign Performance button to all six templates.
+- [x] Wire the API-connected demo to real performance data and keep design templates on safe mock/empty states.
+- [x] Add `code/performance_selftest.py` and verify 12/12 checks.
+- [x] Verify `output.csv` schema is unchanged.
+
