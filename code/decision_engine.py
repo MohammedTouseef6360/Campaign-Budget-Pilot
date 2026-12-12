@@ -371,7 +371,55 @@ def compact_varied(text: str) -> list[str]:
     return ["creative element described in the test record"]
 
 
-def build_comparisons(case: CaseData, unallocated_budget: float | None = None) -> list[dict[str, Any]]:
+def _humanize_metric(name: str) -> str:
+    return name.replace("_", " ").strip()
+
+
+def _first_quoted_text(text: str) -> str | None:
+    match = re.search(r"[\u201c\u2018\"]([^\u201d\u2019\"]{4,})[\u201d\u2019\"]", text)
+    return match.group(1).strip() if match else None
+
+
+def _format_ms(value: Any) -> str:
+    seconds = int(float(value or 0) / 1000)
+    return f"{seconds // 60:02d}:{seconds % 60:02d}"
+
+
+def _comparison_finding(arm_details: list[dict[str, Any]], limit: float) -> str:
+    cheap: dict[str, Any] | None = None
+    passing: dict[str, Any] | None = None
+    for detail in arm_details:
+        metrics = detail["metrics"]
+        cost = metrics.get("cost_per_outcome")
+        if cost is not None and (cheap is None or cost < cheap["metrics"].get("cost_per_outcome", 1e18)):
+            cheap = detail
+        if metrics.get("secondary_meets_limit") is True and (passing is None or (cost or 1e18) < passing["metrics"].get("cost_per_outcome", 1e18)):
+            passing = detail
+    if cheap is None:
+        return "No settled qualifying outcome was available for either arm by the cutoff."
+    cheap_metrics = cheap["metrics"]
+    parts = [
+        f"{cheap['arm_id']} was cheaper at ${cheap_metrics['cost_per_outcome']} per {_humanize_metric('qualifying outcome')}, "
+        f"but {cheap_metrics['secondary_metric']} was {cheap_metrics['secondary_value_pct']}%"
+    ]
+    if cheap_metrics.get("secondary_meets_limit") is False:
+        parts.append(f"and missed the {limit}% limit")
+    else:
+        parts.append(f"and stayed within the {limit}% limit")
+    if passing is not None and passing is not cheap:
+        passing_metrics = passing["metrics"]
+        parts.append(
+            f"; {passing['arm_id']} passed at {passing_metrics['secondary_value_pct']}% "
+            f"and cost ${passing_metrics['cost_per_outcome']} per outcome"
+        )
+    return "".join(parts) + "."
+
+
+def build_comparisons(
+    case: CaseData,
+    unallocated_budget: float | None = None,
+    creative_recommendations: list[dict[str, Any]] | None = None,
+) -> list[dict[str, Any]]:
     comparisons: list[dict[str, Any]] = []
     delivery_ids = {row["delivery_id"] for row in case.deliveries}
     groups: dict[str, list[dict[str, Any]]] = {}
@@ -399,16 +447,7 @@ def build_comparisons(case: CaseData, unallocated_budget: float | None = None) -
                 "metrics": arm_metrics(row["delivery_id"], case),
             }
             arm_details.append(detail)
-        findings = []
-        for detail in arm_details:
-            metrics = detail["metrics"]
-            if metrics["cost_per_outcome"] is None:
-                findings.append(f"{detail['arm_id']}: no settled qualifying outcome by cutoff")
-            else:
-                findings.append(
-                    f"{detail['arm_id']}: {metrics['qualifying_outcomes']:g} outcomes at ${metrics['cost_per_outcome']} each; "
-                    f"{metrics['secondary_metric']} {metrics['secondary_value_pct']}%"
-                )
+        limit = float(case.request["secondary_limit_pct"])
         comparisons.append(
             {
                 "status": "analyzed",
@@ -416,7 +455,7 @@ def build_comparisons(case: CaseData, unallocated_budget: float | None = None) -
                 "arms": arm_ids,
                 "varied": varied,
                 "held_fixed": held_fixed,
-                "finding": " ".join(findings)[:800],
+                "finding": _comparison_finding(arm_details, limit)[:800],
                 "arm_details": arm_details,
             }
         )
@@ -436,17 +475,42 @@ def build_comparisons(case: CaseData, unallocated_budget: float | None = None) -
         "two-arm",
         "sketch the",
         "draft a controlled",
+        "try one line",
+        "try a second sentence",
+        "would make you switch",
+        "what would change your plan",
     )
     if any(term in question_lower for term in proposal_terms):
+        recommendation = (creative_recommendations or [{}])[0]
+        ad_id = recommendation.get("ad_variant_id") or "current creative"
+        element = recommendation.get("element") or "creative element"
+        proposed_change = recommendation.get("proposed_change") or "the proposed edit"
+        quoted = _first_quoted_text(question)
+        arms = [f"current {ad_id}", f"{ad_id} with {element} edit"]
+        varied = [element]
+        held_fixed = ["audience", "placement", "offer", "spend"]
+        decision_rule = (
+            f"Switch to {proposed_change} if the edit improves "
+            f"{_humanize_metric(case.request['objective'])} and keeps "
+            f"{_humanize_metric(case.request['secondary_metric'])} within "
+            f"{case.request['secondary_limit_pct']}% after both arms settle."
+        )
+        if quoted:
+            varied = [quoted]
         proposed: dict[str, Any] = {
             "status": "proposed",
             "comparison_id": None,
-            "arms": ["current creative", "proposed edit"],
-            "varied": ["creative element named in the recommendation"],
-            "held_fixed": ["audience", "placement", "offer", "spend"],
-            "decision_rule": "Switch only if the edit improves the primary metric and keeps the secondary metric within the client limit.",
+            "arms": arms,
+            "varied": varied,
+            "held_fixed": held_fixed,
+            "decision_rule": decision_rule,
         }
-        proposed.update(extract_test_economics(question, unallocated_budget))
+        economics = extract_test_economics(question, unallocated_budget)
+        proposed.update(economics)
+        if "estimated_test_cost_usd" in economics:
+            proposed["estimated_cost_usd"] = economics["estimated_test_cost_usd"]
+            proposed["available_for_test_usd"] = economics.get("budget_after_rollout_usd")
+            proposed["fits_budget"] = economics.get("test_shortfall_usd", 0) <= 0
         comparisons.append(proposed)
     return comparisons
 
@@ -456,41 +520,46 @@ def build_creative_recommendations(case: CaseData) -> list[dict[str, Any]]:
     delivery_ids = {row["delivery_id"] for row in case.deliveries}
     ad_by_delivery = {row["delivery_id"]: row["ad_id"] for row in case.deliveries}
     ad_copy = {row["ad_id"]: row for row in query_table("ads")}
+    quoted = _first_quoted_text(case.request.get("question", ""))
 
-    segments = [row for row in query_table("video_segment_metrics") if row["delivery_id"] in delivery_ids]
+    segments = [
+        row
+        for row in query_table("video_segment_metrics")
+        if row["delivery_id"] in delivery_ids and as_of_visible(row, case.request["as_of"])
+    ]
     segments.sort(key=lambda row: int(row["cta_clicks"] or 0), reverse=True)
-    for row in segments[:2]:
+    if segments:
+        row = segments[0]
         ad_id = ad_by_delivery.get(row["delivery_id"])
         copy = ad_copy.get(ad_id, {})
+        opening_line = quoted or (copy.get("ad_copy") or "the key offer")[:120]
+        drop = int(row["playbacks_at_start"] or 0) - int(row["playbacks_at_end"] or 0)
         recommendations.append(
             {
                 "ad_variant_id": ad_id,
                 "element": "video opening",
-                "reference": f"{row['segment_start_ms']}–{row['segment_end_ms']} ms",
-                "proposed_change": "Test this higher-engagement segment as the opening.",
-                "reason": "The segment had higher CTA engagement than the comparison window.",
+                "reference": f"{_format_ms(row['segment_start_ms'])}–{_format_ms(row['segment_end_ms'])}",
+                "proposed_change": f"Open with the segment from {_format_ms(row['segment_start_ms'])} and lead with “{opening_line}.”",
+                "reason": f"This segment had {row['cta_clicks'] or 0} CTA clicks and lost {drop} playbacks before the end.",
                 "source_id": row["segment_report_id"],
-                "copy": copy.get("ad_copy"),
-                "cta": copy.get("cta"),
             }
         )
-
-    if not recommendations:
-        for delivery in case.deliveries[:2]:
+    else:
+        for delivery in case.deliveries[:1]:
             ad = ad_copy.get(delivery["ad_id"], {})
             if ad.get("ad_copy"):
+                line = quoted or ad["ad_copy"].split(".")[0].strip() + "."
                 recommendations.append(
                     {
                         "ad_variant_id": delivery["ad_id"],
-                        "element": "copy",
-                        "reference": ad["ad_copy"][:240],
-                        "proposed_change": "Keep this copy where its evidence supports the client's goal.",
-                        "reason": "The copy is in the supplied ad catalog.",
+                        "element": "primary copy",
+                        "reference": line[:240],
+                        "proposed_change": f"Lead with “{line}” where the evidence supports the client's goal.",
+                        "reason": "This line is in the supplied ad catalog and matches the request's stated objective.",
                         "source_id": delivery["ad_id"],
-                        "cta": ad.get("cta"),
                     }
                 )
-    return recommendations[:2]
+    return recommendations[:1]
 
 
 def build_plan(case: CaseData) -> dict[str, Any]:
@@ -519,11 +588,11 @@ def build_plan(case: CaseData) -> dict[str, Any]:
     evidence.extend({"source_id": scope["scope_id"], "detail": "Eligible placement with spend cap."} for scope in case.scopes[:4])
 
     funded_text = ", ".join(
-        f"{item['ad_variant_id']} at {item['scope']['scope_id']} for ${item['allocation_usd']}"
+        f"Fund {item['ad_variant_id']} at {item['scope']['scope_id']} for ${item['allocation_usd']}"
         for item in allocations
     ) or "No spend is funded"
     rationale = (
-        f"{funded_text}. "
+        f"Budget ${case.request['budget_usd']}. {funded_text}. "
         f"Plans use settled {case.request['success_event']} evidence and pass "
         f"{case.request['secondary_metric']} {case.request['secondary_operator']} "
         f"{case.request['secondary_limit_pct']}% where the evidence supports it. "
@@ -534,13 +603,15 @@ def build_plan(case: CaseData) -> dict[str, Any]:
     if rewritten and len(rewritten) < len(rationale) * 2:
         rationale = rewritten
 
+    creative = build_creative_recommendations(case)
+    comparisons = build_comparisons(case, unallocated, creative)
     return {
         "case_id": case.case_id,
         "allocations_json": json.dumps(allocations, separators=(",", ":")),
         "unallocated_budget_usd": unallocated,
         "decision_metrics_json": json.dumps(decision_metrics, separators=(",", ":")),
-        "creative_recommendations_json": json.dumps(build_creative_recommendations(case), separators=(",", ":")),
-        "comparisons_json": json.dumps(build_comparisons(case, unallocated), separators=(",", ":")),
+        "creative_recommendations_json": json.dumps(creative, separators=(",", ":")),
+        "comparisons_json": json.dumps(comparisons, separators=(",", ":")),
         "evidence_refs_json": json.dumps(evidence[:24], separators=(",", ":")),
         "rationale": rationale,
     }

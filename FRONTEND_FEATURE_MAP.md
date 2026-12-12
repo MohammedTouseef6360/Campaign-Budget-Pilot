@@ -1,6 +1,10 @@
 # Frontend Feature Map
 
-This document describes the future client-side features for Campaign Budget Pilot. It is separate from `BACKEND_FEATURE_MAP.md`, which stays backend-only.
+This document describes client-side features for Campaign Budget Pilot, including the implemented local demo. It is separate from `BACKEND_FEATURE_MAP.md`, which stays backend-only.
+
+## Implemented standalone API demo
+
+`ui-templates/06-api-connected.html` is a self-contained browser client with a base URL field, health check, case list, router/objective counts, case summary and ID input, and plan panels for allocations, unallocated budget, metrics, evidence, comparisons, creative recommendations, and rationale. It uses `fetch()` for `/health`, `/cases`, `/summary/<case_id>`, `/plan/<case_id>`, and `/usecases`. It has inline styles and script, no external assets, and no local storage. The API enables CORS for browser requests.
 
 The frontend should be a thin layer over the JSON API. It should not recompute allocations, limits, or scores. The backend remains the source of truth.
 
@@ -305,8 +309,8 @@ Health check
 - Add a cached plan endpoint for faster repeated inspection.
 - Add an endpoint that serves evaluation reports as JSON.
 - Add authentication only if the service is exposed beyond the local machine.
-- Add CORS or a same-origin proxy only if the client is served from another origin.
+- CORS is implemented for the local demo. Add authentication before exposing the service beyond a trusted local environment.
 
 ## UI design templates
 
-Five standalone mock-data templates live in `ui-templates/`: `01-clean-dashboard.html`, `02-dark-command.html`, `03-warm-editorial.html`, `04-mobile-first.html`, and `05-high-contrast.html`.
+The standalone connected demo is `ui-templates/06-api-connected.html`; its endpoint and dependency details are in `ui-templates/README.md`.

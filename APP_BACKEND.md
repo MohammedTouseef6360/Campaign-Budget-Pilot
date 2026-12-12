@@ -1,6 +1,6 @@
 # App Backend
 
-A small backend API is included for the Campaign Budget Pilot agent. It has no frontend and no external dependencies.
+A small backend API is included for the Campaign Budget Pilot agent, along with a standalone browser demo and no external runtime dependencies.
 
 ## Run
 
@@ -11,6 +11,10 @@ py code/app_backend.py --host 127.0.0.1 --port 8765
 ```
 
 ## Endpoints
+
+### Browser access (CORS)
+
+JSON responses include `Access-Control-Allow-Origin: *`, methods `GET, POST, OPTIONS`, and headers `Content-Type, Accept`. `OPTIONS` preflight requests return `204`. This supports the local standalone page in `ui-templates/06-api-connected.html`; keep the service bound to localhost for local use.
 
 ### `GET /health`
 
@@ -80,3 +84,13 @@ Response:
 - It does not call external model APIs.
 - It does not read or display secrets.
 - It returns one plan or writes the full output file only when requested.
+
+## Reports and CLI
+
+`py code/main.py --evaluate` writes evaluation, usage, sample field audit, and scored trace reports. Use `--audit` or `--trace` to write just that report. The sample audit builds all 37 plans in memory and reads the worked reference; it does not write `output.csv`.
+
+The standalone API demo calls `/health`, `/cases`, `/summary/<case_id>`, `/plan/<case_id>`, and `/usecases`. Start the API above, then open `ui-templates/06-api-connected.html` and set the base URL.
+
+## Continuous integration
+
+`.github/workflows/ci.yml` runs compileall, selftest, sample audit, full output generation, and evaluation on pushes and pull requests with Python 3.11. It requires no secrets.

@@ -964,3 +964,13 @@ Added `code/request_features.py` as a focused parser for proposed-test economics
 ## UI design templates
 
 Codex created five UI design templates under `ui-templates/` with unique layouts and themes.
+
+## Backend quality, reports, CI, and browser demo
+
+- Added `code/sample_audit.py` to build all 37 sample plans in memory and audit each output field against the worked reference. Its report is `code/evaluation/sample_field_audit.md`.
+- Added `code/trace_report.py` for a deterministic per-case report at `code/evaluation/trace_report.md`.
+- Strengthened evaluator object-shape checks for allocations, metrics, creative recommendations, comparisons, evidence, and rationale. Proposed-test cost aliases are accepted.
+- `py code/main.py --evaluate` refreshes evaluation, usage, sample-audit, and trace reports. `--audit` and `--trace` each write only their report.
+- Enabled CORS and OPTIONS preflight handling in the JSON API. Added the self-contained `ui-templates/06-api-connected.html` local demo.
+- Added `.github/workflows/ci.yml` for compileall, selftest, sample audit, full run, and evaluation on push/PR using Python 3.11.
+- Documentation updated across README, API guide, feature maps, TODO, and interview notes. No UI-specific material was added to the backend feature map.

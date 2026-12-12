@@ -73,3 +73,13 @@
 
 - [ ] Connect the frontend later using `FRONTEND_FEATURE_MAP.md`.
 - [ ] Keep the backend as the source of truth for all decisions, caps, limits, and validation.
+
+## Backend quality extensions
+
+- [x] Add field-level sample audit report generation without writing `output.csv`.
+- [x] Strengthen nested JSON schema checks and preserve evaluator summary keys.
+- [x] Add deterministic scored trace report generation.
+- [x] Add CLI audit/trace modes and make evaluation refresh both reports.
+- [x] Add browser CORS/preflight support and document the local API demo.
+- [x] Add standalone API-connected browser page with no external dependencies or storage.
+- [x] Add Python 3.11 GitHub Actions checks for compile, selftest, audit, full generation, and evaluation.

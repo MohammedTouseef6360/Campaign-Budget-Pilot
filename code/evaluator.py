@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -20,7 +21,7 @@ def validate_plan(plan: dict[str, Any], request: dict[str, str]) -> list[str]:
     problems: list[str] = []
     if list(plan) != OUTPUT_COLUMNS:
         problems.append("column_order")
-    if plan["case_id"] != request["case_id"]:
+    if plan.get("case_id") != request["case_id"]:
         problems.append("case_id")
 
     arrays = {
@@ -42,16 +43,18 @@ def validate_plan(plan: dict[str, Any], request: dict[str, str]) -> list[str]:
 
     allocations = arrays["allocations_json"]
     decision_metrics = arrays["decision_metrics_json"]
+    creatives = arrays["creative_recommendations_json"]
+    comparisons = arrays["comparisons_json"]
     evidence = arrays["evidence_refs_json"]
 
     budget = float(request["budget_usd"])
     allocated = 0.0
     for item in allocations:
-        if not isinstance(item, dict) or "ad_variant_id" not in item or "scope" not in item:
+        if not isinstance(item, dict) or not item.get("ad_variant_id") or not isinstance(item.get("scope"), dict):
             problems.append("allocation_shape")
             continue
         scope = item["scope"]
-        if not isinstance(scope, dict) or "scope_id" not in scope:
+        if not scope.get("scope_id"):
             problems.append("allocation_scope")
             continue
         try:
@@ -59,29 +62,70 @@ def validate_plan(plan: dict[str, Any], request: dict[str, str]) -> list[str]:
         except (TypeError, ValueError):
             problems.append("allocation_amount")
             continue
-        if amount <= 0:
+        if not math.isfinite(amount) or amount <= 0:
             problems.append("nonpositive_allocation")
         allocated += amount
 
-    unallocated = float(plan["unallocated_budget_usd"])
-    if abs(allocated + unallocated - budget) > 0.02:
+    try:
+        unallocated = float(plan["unallocated_budget_usd"])
+    except (KeyError, TypeError, ValueError):
+        unallocated = float("nan")
+    if not math.isfinite(unallocated) or abs(allocated + unallocated - budget) > 0.02:
         problems.append("budget_reconciliation")
 
     if not evidence:
         problems.append("missing_evidence")
-    if not str(plan["rationale"]).strip():
+    for metric in decision_metrics:
+        if not isinstance(metric, dict) or not metric.get("ad_variant_id") or not isinstance(metric.get("scope"), dict) or not metric.get("scope", {}).get("scope_id"):
+            problems.append("decision_metric_shape")
+            continue
+        if not isinstance(metric.get("primary"), dict) or not isinstance(metric.get("secondary"), dict):
+            problems.append("decision_metric_objects")
+        if (metric.get("ad_variant_id"), metric.get("scope", {}).get("scope_id")) in {
+            (item.get("ad_variant_id"), item.get("scope", {}).get("scope_id")) for item in allocations if isinstance(item, dict) and isinstance(item.get("scope"), dict)
+        } and (not isinstance(metric.get("primary"), dict) or not isinstance(metric.get("secondary"), dict)):
+            problems.append("funded_metric_objects")
+    for item in creatives:
+        required = ("ad_variant_id", "element", "proposed_change", "reason", "reference", "source_id")
+        if not isinstance(item, dict) or any(not item.get(key) for key in required):
+            problems.append("creative_shape")
+    for item in comparisons:
+        if not isinstance(item, dict):
+            problems.append("comparison_shape")
+            continue
+        status = item.get("status")
+        if status not in {"analyzed", "proposed"} or not all(isinstance(item.get(key), list) for key in ("arms", "varied", "held_fixed")) or not (item.get("finding") or item.get("decision_rule")):
+            problems.append("comparison_shape")
+        if status == "analyzed" and not item.get("comparison_id"):
+            problems.append("comparison_id")
+        if status == "proposed" and ("comparison_id" not in item or item.get("comparison_id") is not None):
+            problems.append("comparison_id")
+        for cost_key in ("estimated_cost_usd", "estimated_test_cost_usd"):
+            if cost_key in item:
+                try:
+                    cost = float(item[cost_key])
+                except (TypeError, ValueError):
+                    problems.append("comparison_cost")
+                    continue
+                if not math.isfinite(cost) or cost < 0:
+                    problems.append("comparison_cost")
+    for item in evidence:
+        if not isinstance(item, dict) or not item.get("source_id") or not item.get("detail"):
+            problems.append("evidence_shape")
+    if not str(plan.get("rationale", "")).strip():
         problems.append("missing_rationale")
 
     funded = {
-        (item.get("ad_variant_id"), item.get("scope", {}).get("scope_id"))
+        (item.get("ad_variant_id"), item["scope"].get("scope_id"))
         for item in allocations
-        if isinstance(item, dict)
+        if isinstance(item, dict) and isinstance(item.get("scope"), dict)
     }
     for metric in decision_metrics:
         if not isinstance(metric, dict):
             continue
-        key = (metric.get("ad_variant_id"), metric.get("scope", {}).get("scope_id"))
-        if key in funded and metric.get("secondary", {}).get("meets_limit") is False:
+        metric_scope = metric.get("scope") if isinstance(metric.get("scope"), dict) else {}
+        key = (metric.get("ad_variant_id"), metric_scope.get("scope_id"))
+        if key in funded and isinstance(metric.get("secondary"), dict) and metric["secondary"].get("meets_limit") is False:
             problems.append("funded_limit_fail")
     return sorted(set(problems))
 
@@ -100,6 +144,9 @@ def evaluate(output_path: Path, sample: bool = False) -> dict[str, Any]:
     schema_errors = 0
     eligibility_errors = 0
     cap_errors = 0
+    shape_errors = 0
+    evidence_errors = 0
+    rationale_errors = 0
 
     for request in requests:
         case_id = request["case_id"]
@@ -110,6 +157,11 @@ def evaluate(output_path: Path, sample: bool = False) -> dict[str, Any]:
             continue
 
         notes = []
+        plan_problems = validate_plan(row, request)
+        notes.extend(plan_problems)
+        shape_errors += sum(1 for issue in plan_problems if issue.endswith("shape") or issue in {"decision_metric_objects", "funded_metric_objects", "comparison_id"})
+        evidence_errors += sum(1 for issue in plan_problems if issue in {"missing_evidence", "evidence_shape"})
+        rationale_errors += sum(1 for issue in plan_problems if issue == "missing_rationale")
         if list(row) != OUTPUT_COLUMNS:
             notes.append("header")
 
@@ -215,5 +267,8 @@ def evaluate(output_path: Path, sample: bool = False) -> dict[str, Any]:
             "funded_limit_failures": limit_errors,
             "eligibility_errors": eligibility_errors,
             "cap_errors": cap_errors,
+            "shape_errors": shape_errors,
+            "evidence_errors": evidence_errors,
+            "rationale_errors": rationale_errors,
         },
     }

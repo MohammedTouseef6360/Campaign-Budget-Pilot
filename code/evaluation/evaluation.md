@@ -1,6 +1,6 @@
 # Evaluation
 
-Summary: {"cases": 500, "review_cases": 0, "budget_errors": 0, "funded_limit_failures": 0, "eligibility_errors": 0, "cap_errors": 0}
+Summary: {"cases": 500, "review_cases": 0, "budget_errors": 0, "funded_limit_failures": 0, "eligibility_errors": 0, "cap_errors": 0, "shape_errors": 0, "evidence_errors": 0, "rationale_errors": 0}
 
 - `case_36`: **pass** — schema, budget, eligibility, cap, and funded-limit checks passed
 - `case_37`: **pass** — schema, budget, eligibility, cap, and funded-limit checks passed

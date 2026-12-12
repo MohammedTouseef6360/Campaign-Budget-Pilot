@@ -365,3 +365,28 @@ Request Reader
 
 - The evaluator and self-check sit beside the chain and verify it after generation.
 - The optional model layer can suggest wording or labels, but code owns every number and final decision.
+
+## 26. Sample Field Audit
+
+- **File:** `code/sample_audit.py`
+- **What it does:** Builds all 37 sample plans in memory and compares every output field with `dataset/sample_output.csv`; writes `code/evaluation/sample_field_audit.md` with match counts and per-case mismatch reasons.
+- **CLI:** `py code/sample_audit.py` or `py code/main.py --audit`.
+- **Connects to:** Plan Builder, Final Gate, and the worked sample reference. It does not write `output.csv`.
+
+## 27. Scored Trace Report
+
+- **File:** `code/trace_report.py`
+- **What it does:** Produces deterministic per-case traces from `output.csv` and `marketing_requests.csv`, including router, objective, budget, allocations, metrics, evidence IDs, comparison status, and rationale.
+- **Output:** `code/evaluation/trace_report.md`.
+- **CLI:** `py code/trace_report.py` or `py code/main.py --trace`.
+
+## 28. Structured JSON Validation
+
+- **File:** `code/evaluator.py`
+- **What it does:** Validates nested allocation, metric, creative, comparison, evidence, and rationale shapes, alongside existing budget and funded-limit checks. Proposed test-cost fields accept both `estimated_cost_usd` and `estimated_test_cost_usd`.
+- **Connects to:** Final Gate, CLI evaluation, and API plan responses.
+
+## 29. Cross-Origin CORS and CI
+
+- **Files:** `code/app_backend.py`, `.github/workflows/ci.yml`.
+- **What it does:** Adds CORS response headers and `OPTIONS` preflight handling for cross-origin API clients. CI compiles the backend, runs selftest and sample audit, generates full output, and evaluates it on pushes and pull requests with Python 3.11; no secrets are configured.

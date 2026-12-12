@@ -100,6 +100,15 @@ Use this document during the 30-minute AI interview. Keep answers short, specifi
 - `/plan/<case_id>`
 - `POST /run` with `{"sample":true}` or `{"sample":false}`
 
+## Quality reports and browser demo
+
+- `code/sample_audit.py` builds all 37 worked plans in memory and compares allocation, unallocated budget, JSON key shapes, comparison statuses, evidence ID overlap, and rationale terms against `sample_output.csv`.
+- `code/trace_report.py` creates a deterministic report per scored case from requests and generated output.
+- `py code/main.py --evaluate` writes evaluation, usage, sample audit, and trace reports; `--audit` and `--trace` write only their respective report.
+- The evaluator checks the nested JSON structures and accepts either `estimated_cost_usd` or `estimated_test_cost_usd` for proposed test economics.
+- The API returns CORS headers and handles OPTIONS preflight, enabling `ui-templates/06-api-connected.html`. The page has no external assets or browser storage.
+- GitHub Actions uses Python 3.11 to compile, self-test, audit, generate, and evaluate on pushes and pull requests.
+
 ## Honest limitations
 
 - Hidden evaluator weights are unknown.

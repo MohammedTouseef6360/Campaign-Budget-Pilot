@@ -1,8 +1,8 @@
 # Campaign Budget Pilot
 
-Backend-only solution for the HackerRank Orchestrate December 2026 challenge, **Are the Campaigns Working?**
+Backend solution and local API demo for the HackerRank Orchestrate December 2026 challenge, **Are the Campaigns Working?**
 
-This repository contains the decision engine, evaluator, JSON API, generated submission artifacts, design notes, use-case map, interview notes, and five standalone UI design templates.
+This repository contains the decision engine, evaluator, JSON API, local API-connected demo, audit and trace reports, generated submission artifacts, and design notes.
 
 ---
 
@@ -47,7 +47,7 @@ Code calculates, filters, validates, and writes.
 |---|---|
 | `code/` | Python backend, evaluator, CLI, API, and self-check |
 | `dataset/` | Provided challenge data and campaign briefs |
-| `ui-templates/` | Five standalone UI design mockups using mock data |
+| `ui-templates/` | Standalone API-connected browser demo |
 | `agent-trace/` | Staged coding-agent traces |
 | `output.csv` | Generated 500-row predictions |
 | `code.zip` | Submission code archive |
@@ -98,6 +98,8 @@ The evaluator and self-check sit beside the chain and verify the output after ge
 | `code/main.py` | CLI runner |
 | `code/app_backend.py` | JSON API |
 | `code/selftest.py` | 37-case worked-output verification |
+| `code/sample_audit.py` | Field-by-field sample reference audit |
+| `code/trace_report.py` | Readable scored-case trace report |
 | `code/model_client.py` | Optional cached model adapter |
 
 ---
@@ -160,7 +162,11 @@ Reports are written to:
 ```text
 code/evaluation/evaluation.md
 code/evaluation/usage_report.md
+code/evaluation/sample_field_audit.md
+code/evaluation/trace_report.md
 ```
+
+`py code/main.py --audit` writes only the sample audit; `py code/main.py --trace` writes only scored traces. Evaluation also refreshes both reports.
 
 The evaluator checks:
 
@@ -224,6 +230,8 @@ Endpoints:
 {"sample": false}
 ```
 
+All API responses support browser CORS (`*` origin; `GET, POST, OPTIONS`; `Content-Type, Accept`). Preflight requests receive `204` from `OPTIONS`.
+
 ---
 
 ## 11. Output schema
@@ -249,19 +257,15 @@ Each `_json` column is a JSON array of objects. Empty arrays use `[]`.
 
 ---
 
-## 13. UI design templates
+## 13. API-connected demo
 
-`ui-templates/` contains five standalone, self-contained mock-data HTML templates:
+Open `ui-templates/06-api-connected.html` in a browser, enter the backend base URL, and select **Check connection**. The page uses `/health`, `/cases`, `/summary/<case_id>`, `/plan/<case_id>`, and `/usecases`. Start the local API first; browser CORS is enabled. It has inline CSS/JS and uses no external assets or browser storage.
 
-| Template | Theme |
-|---|---|
-| `01-clean-dashboard.html` | Clean light dashboard |
-| `02-dark-command.html` | Dark command center |
-| `03-warm-editorial.html` | Warm editorial report |
-| `04-mobile-first.html` | Mobile-first stacked cards |
-| `05-high-contrast.html` | High-contrast accessibility-first |
+GitHub Actions runs compileall, the self-test, sample audit, full output generation, and evaluation on push and pull requests using Python 3.11.
 
-They are design-only previews and do not call the backend. See `FRONTEND_FEATURE_MAP.md` for the future frontend design.
+## 14. UI design templates
+
+`ui-templates/06-api-connected.html` is the standalone API-connected demo. See `ui-templates/README.md` and `FRONTEND_FEATURE_MAP.md` for details.
 
 ---
 
