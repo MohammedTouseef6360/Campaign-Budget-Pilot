@@ -1,0 +1,75 @@
+# Final To-Do List
+
+## Backend phases
+
+- [x] **Phase 1 — Confirm baseline and freeze contract**
+  - Read the full problem statement, JSON field guide, SQLite schemas, and all 37 worked cases.
+  - Confirm the exact output header and submission artifacts.
+
+- [x] **Phase 2 — Build evidence ledger and case router**
+  - Add `code/data_layer.py`, evidence retrieval, and `code/case_router.py`.
+  - Freeze the single-agent architecture: request reader → evidence ledger → case router → allocator → final gate → evaluator.
+
+- [x] **Phase 3 — Harden allocator and final output gate**
+  - Use full caps, correct eligibility, cutoff filtering, hard ad caps, two-booking rules, and top-up rules.
+  - Validate every row before writing `output.csv`.
+
+- [x] **Phase 4 — Add all case playbooks**
+  - A/B comparison.
+  - Pending evidence.
+  - Eligibility/language/placement trap.
+  - Net value.
+  - Block outcomes.
+  - Creative/test-only.
+  - Standard cost-per-outcome allocation.
+
+- [x] **Phase 5 — Improve evidence, rationale, and comparisons**
+  - Add evidence refs, decision metrics, completed comparisons, proposed tests, creative recommendations, and specific rationale.
+
+- [x] **Phase 6 — Full 500-row run and evaluator**
+  - `output.csv` has 500 rows.
+  - Evaluator reports zero review cases, zero budget errors, zero cap errors, zero eligibility errors, and zero funded-limit failures.
+
+- [x] **Phase 7 — Documentation and clean code**
+  - `code/README.md`
+  - `BACKEND_FEATURE_MAP.md`
+  - `USE_CASE_MAP.md`
+  - `FRONTEND_FEATURE_MAP.md`
+  - `HACKATHON_NOTES.md`
+  - `code/evaluation/evaluation.md`
+  - `code/evaluation/usage_report.md`
+
+- [x] **Phase 8 — Transcript, traces, and packaging**
+  - `log.txt`
+  - `agent-trace/`
+  - `code.zip`
+  - `agent-trace.zip`
+  - `chat_transcript.zip`
+
+- [x] **Phase 9 — Freeze and final validation**
+  - `py code/selftest.py` passes 37/37 exact allocation matches.
+  - Python compile check passes.
+  - All archives pass integrity checks.
+  - No tracked background processes remain.
+
+## Completed verification
+
+- [x] Problem statement verified from the live challenge page and starter repo.
+- [x] All 37 sample allocations match `dataset/sample_output.csv` exactly.
+- [x] All 500 scored cases are covered by the backend.
+- [x] Codex is workable in full-access mode and its rollouts are staged.
+- [x] Backend JSON API is implemented and documented.
+- [x] Future frontend features are documented separately from backend features.
+
+## Remaining manual steps
+
+- [ ] Upload `code.zip`, `output.csv`, and `chat_transcript.zip` to the HackerRank challenge page.
+- [ ] Complete the 30-minute AI interview with camera on.
+- [x] Prepare interview notes in `INTERVIEW_PREP.md`.
+- [ ] Use `INTERVIEW_PREP.md`, `HACKATHON_NOTES.md`, `BACKEND_FEATURE_MAP.md`, and `USE_CASE_MAP.md` for interview explanations.
+- [ ] Wait for results on December 15, 2026.
+
+## Future work
+
+- [ ] Connect the frontend later using `FRONTEND_FEATURE_MAP.md`.
+- [ ] Keep the backend as the source of truth for all decisions, caps, limits, and validation.

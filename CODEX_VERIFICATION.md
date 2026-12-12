@@ -1,0 +1,11 @@
+﻿# Code Verification Report
+
+1. **PASS — backend map and API docs.** `BACKEND_FEATURE_MAP.md` sections 1–21 map the request/case/data readers to `code/data_layer.py`, classification to `code/case_router.py`, plan stages to `code/decision_engine.py`, validation/evaluation to `code/evaluator.py`, CLI to `code/main.py`, HTTP routes to `code/app_backend.py`, and sample checks to `code/selftest.py`. `APP_BACKEND.md` lists `/health`, `/cases` with optional `router` and `limit`, `/summary/<case_id>`, `/usecases`, `/plan/<case_id>`, and `POST /run`; each route is handled in `app_backend.py` (`Handler.do_GET` / `do_POST`). The feature map’s API list also matches those routes.
+
+2. **PASS — workflow.** `data_layer.py` loads requests and cases; `decision_engine.py:build_plan` calls `classify_case`, builds and ranks options, allocates, then assembles decision metrics, comparisons, creative recommendations, evidence references, and rationale. `evaluator.py:validate_plan` gates each plan. `main.py:run` writes validated plans to `output.csv`; `app_backend.py:get_plan` returns a validated JSON plan and `run_output` writes CSV. Evidence is gathered within option/plan building rather than in a standalone ledger function, consistent with the documented conceptual workflow.
+
+3. **PASS — A/B support and sample coverage.** `decision_engine.py:build_comparisons` filters `ab_tests` rows to case delivery IDs and `reported_on <= as_of`, groups by `comparison_id`, and emits both arm IDs plus per-arm `arm_metrics` (settled qualifying outcomes, spend, cost per outcome, and secondary rate), changed-element and held-fixed summaries. It adds a proposed two-arm comparison when request wording asks for a follow-up/future test and includes varied, held-fixed, and decision-rule fields. Sample A/B coverage is visible in `dataset/sample_marketing_requests.csv` cases `case_01`, `case_32`, and `case_33`; their corresponding `dataset/sample_output.csv` rows contain completed and/or proposed comparison objects. `output.csv` has the required eight columns and populated `comparisons_json` fields.
+
+**Verification:** `py code/selftest.py` passed: 37/37 sample plans built, validated, and matched worked allocations. Read-only inspection only; `code/main.py` and external APIs were not run.
+
+**Verdict: PASS — all three requested checks are satisfied.**

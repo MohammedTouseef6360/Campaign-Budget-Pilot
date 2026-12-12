@@ -1,0 +1,31 @@
+# Runtime artifacts
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Local environments and secrets
+.env
+.env.*
+.venv/
+venv/
+env/
+*.pem
+*.key
+id_rsa*
+auth.json
+config.toml
+
+# Model and tool caches
+code/model_cache/
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Git internals
+.git/
