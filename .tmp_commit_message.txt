@@ -1,3 +1,0 @@
-Finish backend quality improvements and API-connected demo
-
-Co-authored-by: CommandCodeBot <noreply@commandcode.ai>
