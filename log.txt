@@ -714,3 +714,23 @@ Actions:
 Context:
 tool=Command Code
 branch=main; no external APIs called; output.csv schema unchanged.
+
+## [2026-12-13T01:55:00Z] EVIDENCE AUDIT TRAIL FEATURE
+
+User Prompt:
+Add Evidence Audit Trail inside the existing Feature Buttons section, with a dedicated panel, source IDs, source types, support details, metric/value, cutoff status, decision impact, row-click detail drawer, excluded pending/late evidence, fresh-client guidance, and unchanged output.csv schema.
+
+Agent Response Summary:
+Added a cutoff-safe backend evidence builder and API endpoint, placed the Evidence Audit Trail button beside Campaign Performance in the existing Feature Buttons section on all six templates, added a dedicated panel with a row-click drawer, and visually verified real case_36 evidence.
+
+Actions:
+- Added code/evidence_audit.py and code/evidence_audit_selftest.py.
+- Added GET /evidence/<case_id> with CORS support.
+- Added audit rows with real source IDs, exact records, cutoff checks, decision impact, and linked ad/scope.
+- Added excluded handling for late, pending, ineligible, and blocked evidence plus fresh-client next-test guidance.
+- Verified the live API-connected UI: 26 rows, 21 included, 5 excluded, and exact source fields in the drawer.
+- Updated README, APP_BACKEND.md, BACKEND_FEATURE_MAP.md, FRONTEND_FEATURE_MAP.md, HACKATHON_NOTES.md, TODO.md, INTERVIEW_PREP.md, ui-templates/README.md, and CI.
+
+Context:
+tool=Command Code
+branch=main; no external APIs called; output.csv schema unchanged.

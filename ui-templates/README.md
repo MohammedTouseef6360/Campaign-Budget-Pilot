@@ -20,7 +20,7 @@ All six templates include a separate `Feature Buttons` section containing the `C
 
 `06-api-connected.html` is a runnable local demo. It provides an API base URL input, health check, case list, router/objective counts, case ID entry, case summary, and a detailed plan view with allocations, unallocated budget, decision metrics, evidence, comparisons, creative recommendations, and rationale.
 
-It calls `/health`, `/cases`, `/usecases`, `/summary/<case_id>`, `/performance/<case_id>`, and `/plan/<case_id>` using `fetch()`. The Campaign Performance panel shows overall and per-ad/per-scope impressions, clicks, CTR, spend, outcomes, primary metric, secondary safety metric, data status, and next-test guidance. Start the API with:
+It calls `/health`, `/cases`, `/usecases`, `/summary/<case_id>`, `/performance/<case_id>`, `/evidence/<case_id>`, and `/plan/<case_id>` using `fetch()`. The Campaign Performance panel shows overall and per-ad/per-scope impressions, clicks, CTR, spend, outcomes, primary metric, secondary safety metric, data status, and next-test guidance. The Evidence Audit Trail panel shows real source records, cutoff status, decision impact, and a row-click detail drawer. Start the API with:
 
 ```bash
 py code/app_backend.py --host 127.0.0.1 --port 8765

@@ -96,6 +96,8 @@ The evaluator and self-check sit beside the chain and verify the output after ge
 | `code/request_features.py` | Test cost and timing extraction |
 | `code/campaign_performance.py` | Cutoff-safe performance totals and ad/scope breakdown |
 | `code/performance_selftest.py` | Performance calculator self-check |
+| `code/evidence_audit.py` | Traceable evidence rows with cutoff checks and decision impact |
+| `code/evidence_audit_selftest.py` | Evidence Audit Trail self-check |
 | `code/decision_engine.py` | Options, scoring, allocation, comparisons, evidence, rationale |
 | `code/evaluator.py` | Final gate and full-output evaluation |
 | `code/main.py` | CLI runner |
@@ -202,6 +204,9 @@ py code/selftest.py
 
 # Verify Campaign Performance calculations
 py code/performance_selftest.py
+
+# Verify the Evidence Audit Trail
+py code/evidence_audit_selftest.py
 ```
 
 The generated full submission is written to `output.csv`.
@@ -224,6 +229,7 @@ Endpoints:
 | GET | `/cases?limit=50` | List case IDs |
 | GET | `/cases?router=<label>&limit=50` | Filter case IDs by router label |
 | GET | `/summary/<case_id>` | Request metadata and router label |
+| GET | `/evidence/<case_id>` | Evidence Audit Trail with source records and cutoff results |
 | GET | `/performance/<case_id>` | Campaign Performance summary and ad/scope breakdown |
 | GET | `/usecases` | Counts by router and objective |
 | GET | `/evaluation` | Evaluation summary and report availability |

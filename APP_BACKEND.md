@@ -36,6 +36,16 @@ Returns case IDs filtered by router label, such as `ab_test` or `net_value`.
 
 Returns request metadata and router label for one case.
 
+### `GET /evidence/<case_id>`
+
+Returns a traceable Evidence Audit Trail for one case.
+
+- `summary` includes case/campaign name, client goal, secondary safety limit, `as_of`, decision status, included/excluded counts, and unallocated budget.
+- `rows` includes source ID, source type, plain-language support, metric/value used, cutoff status and reason, decision impact, linked ad/scope, exact source record fields, and the `as_of` rule result.
+- `next_test` gives the recommended evidence/test for fresh or pending-data cases.
+- Included evidence is settled and visible by the request cutoff; pending, late, ineligible, or blocked records are marked `Excluded`.
+- The endpoint is read-only and does not change `output.csv`.
+
 ### `GET /performance/<case_id>`
 
 Returns cutoff-safe Campaign Performance data for one case.

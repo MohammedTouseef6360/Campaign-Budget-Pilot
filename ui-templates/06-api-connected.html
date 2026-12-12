@@ -12,6 +12,7 @@
   <h2 id="feature-buttons-title" style="margin:0 0 6px;font-size:1.05rem">Feature Buttons</h2>
   <p style="margin:0 0 12px;color:#536975">Standalone tools that are separate from the main dashboard sections.</p>
   <button type="button" id="cp-performance-button" onclick="cpOpenPerformance()" style="border:0;border-radius:8px;padding:10px 14px;background:#0b6e68;color:#fff;font-weight:700;cursor:pointer">Campaign Performance</button>
+  <button type="button" id="ea-audit-button" onclick="eaOpenAudit()" style="border:1px solid #0b6e68;border-radius:8px;padding:10px 14px;background:#fff;color:#0b6e68;font-weight:700;cursor:pointer;margin-left:8px">Evidence Audit Trail</button>
 </section>
 <section id="campaign-performance-panel" aria-labelledby="cp-title" hidden style="margin:14px 0;padding:18px;border:1px solid #cbd8de;border-radius:14px;background:#fff;color:#172b36">
   <h2 id="cp-title" style="margin:0 0 8px">Campaign Performance</h2>
@@ -19,6 +20,20 @@
   <div id="cp-summary" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px"></div>
   <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th>Ad / Scope</th><th>Impressions</th><th>Clicks</th><th>CTR</th><th>Spend</th><th>Outcomes</th><th>Primary</th><th>Secondary</th><th>Data status</th></tr></thead><tbody id="cp-rows"></tbody></table></div>
   <div id="cp-next-test" style="margin-top:14px"></div>
+</section>
+
+<section id="evidence-audit-panel" aria-labelledby="ea-title" hidden style="margin:14px 0;padding:18px;border:2px solid #0b6e68;border-radius:14px;background:#fbfefe;color:#172b36">
+  <h2 id="ea-title" style="margin:0 0 8px">Evidence Audit Trail</h2>
+  <p id="ea-summary" style="color:#536975;margin:0 0 12px">No confirmed safe evidence yet</p>
+  <div id="ea-guidance" style="margin:0 0 14px;padding:10px;border-radius:9px;background:#e9f6f4"></div>
+  <div style="overflow:auto"><table style="width:100%;border-collapse:collapse;font-size:13px"><thead><tr><th>Source ID</th><th>Source type</th><th>What it supports</th><th>Metric / value</th><th>Cutoff check</th><th>Linked ad / scope</th><th>Decision impact</th></tr></thead><tbody id="ea-rows"></tbody></table></div>
+  <aside id="ea-drawer" hidden style="margin-top:14px;padding:14px;border:1px solid #b8c9d1;border-radius:10px;background:#fff">
+    <button type="button" onclick="document.getElementById('ea-drawer').hidden=true" style="float:right;border:0;background:#e7eff1;color:#172b36;border-radius:6px;padding:4px 8px;cursor:pointer">Close</button>
+    <h3 id="ea-drawer-title" style="margin:0 0 8px">Source detail</h3>
+    <p id="ea-drawer-rule" style="color:#536975"></p>
+    <p id="ea-drawer-impact" style="font-weight:700"></p>
+    <pre id="ea-drawer-record" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#f4f8f9;border:1px solid #d7e1e5;border-radius:8px;padding:10px;max-height:320px;overflow:auto"></pre>
+  </aside>
 </section>
 </main>
 <script>
@@ -68,6 +83,55 @@ async function cpLoadPerformance(){
     const next=data.next_test||{};
     document.getElementById('cp-next-test').innerHTML='<strong>Recommended next test:</strong> '+cpEscape(next.recommended_test||next.proposed_change||'Unavailable')+'<br><strong>Decision rule:</strong> '+cpEscape(next.decision_rule||'Unavailable');
   }catch(e){status.textContent='Could not load campaign performance: '+(e.message||e)}
+}
+</script>
+
+<script>
+function eaEscape(value){return String(value ?? 'Unavailable').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function eaOpenAudit(){
+  const panel=document.getElementById('evidence-audit-panel');
+  if(!panel)return;
+  panel.hidden=!panel.hidden;
+  if(panel.hidden)return;
+  if(window.cpMode==='api'){eaLoadAudit();return}
+  document.getElementById('ea-summary').textContent='No confirmed safe evidence yet';
+  document.getElementById('ea-guidance').textContent='This design-only template uses mock data. Open 06-api-connected.html with the backend running to inspect real evidence records.';
+  document.getElementById('ea-rows').innerHTML='<tr><td colspan="7">No confirmed safe evidence yet</td></tr>';
+}
+async function eaLoadAudit(){
+  const summary=document.getElementById('ea-summary'),caseInput=document.getElementById('caseId');
+  const id=caseInput&&caseInput.value?caseInput.value.trim():'case_36';
+  const root=typeof base==='function'?base():'http://127.0.0.1:8765';
+  summary.textContent='Loading evidence audit for '+id+'...';
+  try{
+    const response=await fetch(root+'/evidence/'+encodeURIComponent(id),{headers:{Accept:'application/json'}});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||('HTTP '+response.status));
+    eaRenderAudit(data);
+  }catch(e){summary.textContent='Could not load evidence audit: '+(e.message||e)}
+}
+function eaRenderAudit(data){
+  const summary=document.getElementById('ea-summary');
+  summary.textContent=data.campaign_name+' · '+data.case_id+' · Goal: '+data.client_goal+' · Safety: '+data.secondary_safety_limit+' · As of: '+data.as_of+' · Decision: '+data.decision_status+' · '+data.safe_evidence_status+' · Included '+data.summary.included+' / Excluded '+data.summary.excluded;
+  const next=data.next_test||{};
+  document.getElementById('ea-guidance').innerHTML='<strong>Recommended next evidence / test:</strong> '+eaEscape(next.recommended_test||next.proposed_change||'Unavailable')+'<br><strong>Decision rule:</strong> '+eaEscape(next.decision_rule||'Unavailable');
+  const tbody=document.getElementById('ea-rows');
+  tbody.replaceChildren();
+  for(const [index,item] of (data.rows||[]).entries()){
+    const tr=document.createElement('tr');
+    tr.style.cursor='pointer';
+    tr.innerHTML='<td>'+eaEscape(item.source_id)+'</td><td>'+eaEscape(item.source_type)+'</td><td>'+eaEscape(item.supports)+'</td><td>'+eaEscape(item.metric_value)+'</td><td><strong>'+eaEscape(item.cutoff_status)+'</strong><br><span style="color:#536975">'+eaEscape(item.cutoff_reason)+'</span></td><td>'+eaEscape(item.linked_ad||'—')+' / '+eaEscape(item.linked_scope||'—')+'</td><td>'+eaEscape(item.decision_impact)+'</td>';
+    tr.onclick=()=>eaShowDrawer(item);
+    tbody.append(tr);
+  }
+  if(!(data.rows||[]).length){tbody.innerHTML='<tr><td colspan="7">No confirmed safe evidence yet</td></tr>'}
+}
+function eaShowDrawer(item){
+  document.getElementById('ea-drawer').hidden=false;
+  document.getElementById('ea-drawer-title').textContent=item.source_id+' · '+item.source_type;
+  document.getElementById('ea-drawer-rule').textContent='Cutoff check: '+item.cutoff_status+' — '+item.cutoff_reason+' (as_of '+item.as_of_rule.as_of+', settled '+item.settled+')';
+  document.getElementById('ea-drawer-impact').textContent='Decision impact: '+item.decision_impact;
+  document.getElementById('ea-drawer-record').textContent=JSON.stringify(item.record,null,2);
 }
 </script>
 </body></html>

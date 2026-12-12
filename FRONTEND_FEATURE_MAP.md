@@ -330,6 +330,16 @@ Health check
   - `Unavailable` for missing or pending values instead of guessed numbers.
 - **Behavior:** Use the backend response as the only source of performance numbers. The frontend must not recalculate eligibility, caps, cutoffs, or final metrics.
 
+## 23. Evidence Audit Trail
+
+- **Placement:** The `Evidence Audit Trail` button lives inside the existing separate `Feature Buttons` section, next to `Campaign Performance`. It is not part of the main navigation or plan/evidence/creative/comparison controls.
+- **Backend connection:** `GET /evidence/<case_id>`
+- **Summary header:** campaign/case name, client goal, secondary safety limit, `as_of` cutoff, decision status, included/excluded counts, and unallocated budget.
+- **Evidence table:** source ID, source type, what it supports, metric/value used, cutoff check, linked ad/scope, and decision impact.
+- **Detail drawer:** clicking a row reveals the exact source record fields, `as_of` rule result, and how the evidence funded, capped, blocked, or left a decision unallocated. Creative records show copy lines, image paths, or video timestamps when present.
+- **Safety:** pending, late, ineligible, or blocked evidence is marked `Excluded`; fresh clients show `No confirmed safe evidence yet` and recommended next evidence/test.
+- **Behavior:** The frontend must not invent evidence, recalculate cutoff rules, or override backend decision impact.
+
 ## UI design templates
 
-The standalone connected demo is `ui-templates/06-api-connected.html`; its endpoint and dependency details are in `ui-templates/README.md`. All six templates include the separate `Feature Buttons` section and the `Campaign Performance` button.
+The standalone connected demo is `ui-templates/06-api-connected.html`; its endpoint and dependency details are in `ui-templates/README.md`. All six templates include the separate `Feature Buttons` section, the `Campaign Performance` button, and the `Evidence Audit Trail` button.

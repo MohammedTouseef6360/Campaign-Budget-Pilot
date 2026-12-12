@@ -95,6 +95,7 @@ Use this document during the 30-minute AI interview. Keep answers short, specifi
 - `/cases?router=<label>&limit=50`
 - `/summary/<case_id>`
 - `/performance/<case_id>`
+- `/evidence/<case_id>`
 - `/usecases`
 - `/evaluation`
 - `/selfcheck`
@@ -110,6 +111,7 @@ Use this document during the 30-minute AI interview. Keep answers short, specifi
 - The API returns CORS headers and handles OPTIONS preflight, enabling `ui-templates/06-api-connected.html`. The page has no external assets or browser storage.
 - GitHub Actions uses Python 3.11 to compile, self-test, audit, generate, and evaluate on pushes and pull requests.
 - Campaign Performance is a read-only feature: it aggregates eligible delivery, outcome, and secondary records visible by the request cutoff, then exposes the result through `GET /performance/<case_id>` without changing `output.csv`.
+- Evidence Audit Trail is a read-only feature: it lists real source records with source IDs, exact fields, cutoff status, and decision impact through `GET /evidence/<case_id>`. Pending, late, ineligible, or blocked records are shown as excluded rather than used as support.
 
 ## Honest limitations
 

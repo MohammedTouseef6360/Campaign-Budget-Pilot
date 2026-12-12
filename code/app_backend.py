@@ -13,6 +13,7 @@ from case_router import classify_case
 from data_layer import load_all_requests, load_case
 from decision_engine import build_plan
 from evaluator import validate_plan
+from evidence_audit import build_evidence_audit
 from selftest import run_selftest
 
 
@@ -151,6 +152,16 @@ class Handler(BaseHTTPRequestHandler):
                     "by_objective": dict(sorted(Counter(row["objective"] for row in summaries).items())),
                 },
             )
+            return
+
+        if path.startswith("/evidence/"):
+            case_id = path.split("/")[-1]
+            requests = load_requests()
+            request = next((row for row in requests if row["case_id"] == case_id), None)
+            if request is None:
+                self._json(404, {"error": "case not found", "case_id": case_id})
+                return
+            self._json(200, build_evidence_audit(load_case(case_id, requests)))
             return
 
         if path.startswith("/performance/"):

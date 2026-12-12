@@ -405,3 +405,16 @@ Request Reader
 - **API:** `GET /performance/<case_id>`.
 - **Self-check:** `code/performance_selftest.py` verifies real net-value math, confirmed cost-per-outcome data, and the fresh-client safe state.
 - **Connects to:** Case Router for case context, Creative Recommendation Builder for fresh-client guidance, and the JSON API for read-only delivery.
+
+## 31. Evidence Audit Trail
+
+- **File:** `code/evidence_audit.py`
+- **What it does:** Builds a traceable audit view from real source records: briefs, scopes, ad limits, delivery reports, outcome reports, secondary reports, A/B tests, ad catalog entries, and video segment reports.
+- **Rules:**
+  - Every row has a real source ID, exact record fields, a plain-language support statement, metric/value used, cutoff status, cutoff reason, linked ad/scope, and decision impact.
+  - Dated records are `Included` only when visible and settled by `as_of`.
+  - Pending, late, ineligible, or blocked records are `Excluded` and are never used for today's spend decision.
+  - Fresh clients show `No confirmed safe evidence yet` plus recommended next evidence/test.
+- **API:** `GET /evidence/<case_id>`.
+- **Self-check:** `code/evidence_audit_selftest.py` verifies source IDs, cutoff states, raw records, decision impact, and fresh-client handling.
+- **Connects to:** Plan Builder for funded keys and evidence IDs, Campaign Performance for next-test guidance, and the JSON API for read-only delivery.

@@ -94,3 +94,13 @@
 - [x] Add `code/performance_selftest.py` and verify 12/12 checks.
 - [x] Verify `output.csv` schema is unchanged.
 
+## Evidence Audit Trail feature
+
+- [x] Add cutoff-safe backend builder with real source IDs, exact fields, and decision impact.
+- [x] Add `GET /evidence/<case_id>` API endpoint.
+- [x] Add `Evidence Audit Trail` button inside the existing Feature Buttons section on all six templates.
+- [x] Add dedicated audit panel with summary, evidence table, and row-click detail drawer.
+- [x] Mark pending/late/ineligible evidence as excluded and show fresh-client next-test guidance.
+- [x] Add `code/evidence_audit_selftest.py` and verify 15/15 checks.
+- [x] Verify `output.csv` schema remains unchanged.
+

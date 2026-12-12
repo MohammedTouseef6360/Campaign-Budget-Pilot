@@ -995,3 +995,35 @@ UI:
 - Visual verification confirmed the button section is distinct and the panel renders real `case_36` values correctly.
 
 Verification after the feature: performance self-test 12/12, backend self-test 37/37, sample audit 37/37 allocations, evaluator 500 cases with zero errors.
+
+## 38. Winning feature framing
+
+The winning feature is the **constraint-safe allocation engine**:
+
+- It uses only eligible, `as_of`-confirmed evidence.
+- It enforces the client's main objective, secondary-metric limit, budget, scope caps, and ad caps.
+- It leaves unsupported spending unallocated instead of guessing.
+- It is backed by a final validation gate and full evaluator.
+
+This is the central feature to emphasize in the interview. UI panels, performance views, and model-assisted wording are supporting features; they do not replace the allocator and gate.
+
+## 39. Evidence Audit Trail feature
+
+Added a traceable Evidence Audit Trail without changing the required `output.csv` schema.
+
+Backend:
+
+- `code/evidence_audit.py` reads real briefs, scopes, ad limits, delivery reports, outcome reports, secondary reports, A/B tests, ad catalog records, and video segment records.
+- Each audit row carries a real source ID, source type, plain-language support, metric/value used, cutoff status and reason, decision impact, linked ad/scope, exact source fields, and the `as_of` rule result.
+- Evidence is `Included` only when visible and settled by the request cutoff; pending, late, ineligible, or blocked records are `Excluded`.
+- Fresh clients show `No confirmed safe evidence yet` and recommended next evidence/test.
+- `GET /evidence/<case_id>` exposes the audit through the JSON API.
+- `code/evidence_audit_selftest.py` verifies 15 checks including source IDs, raw records, cutoff states, decision impact, and fresh-client handling.
+
+UI:
+
+- All six templates keep both buttons inside the separate `Feature Buttons` section: `Campaign Performance` and `Evidence Audit Trail`.
+- Clicking `Evidence Audit Trail` opens a dedicated panel with a summary header, evidence table, and row-click detail drawer.
+- The API-connected demo loads real `case_36` evidence: 26 rows, 21 included and 5 excluded. The drawer showed exact delivery fields, cutoff rule, and `Supports the funded ad_09 at scope_1379 decision` impact.
+
+Verification after the feature: evidence audit self-test 15/15, performance self-test 12/12, backend self-test 37/37, sample audit 37/37 allocations, evaluator 500 cases with zero errors.
