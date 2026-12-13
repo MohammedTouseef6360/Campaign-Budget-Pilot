@@ -1052,3 +1052,14 @@ After connection:
 - mojibake and mock data were removed.
 
 Browser verification confirmed 500 cases loaded, real `case_36` values, both panels working, exact evidence drawer fields, sample run returning 37 rows, and full run restoring 500 rows.
+
+## 41. Local launcher
+
+Added `START_CAMPAIGN_PILOT.bat` at the repo root.
+
+- Starts `code/app_backend.py` on `127.0.0.1:8765`.
+- Serves `ui-templates/` on `127.0.0.1:8770`.
+- Opens `07-dribbble-connected.html` in the default browser.
+- Prints the API health URL, UI URL, and alternate `06-api-connected.html` URL.
+- Uses `py` when available, then falls back to `python`.
+- Supports `START_CAMPAIGN_PILOT.bat NO_PAUSE` for non-interactive use.

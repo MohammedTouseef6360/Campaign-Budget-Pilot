@@ -754,3 +754,20 @@ Actions:
 Context:
 tool=Codex CLI for integration; Command Code for verification and documentation
 branch=main; localhost API only; output.csv restored to 500 rows.
+
+## [2026-12-13T02:25:00Z] LOCAL LAUNCHER
+
+User Prompt:
+Add a batch file to start the app.
+
+Agent Response Summary:
+Added START_CAMPAIGN_PILOT.bat to start the backend API, serve the UI templates, and open the connected dashboard automatically.
+
+Actions:
+- Created START_CAMPAIGN_PILOT.bat with py/python fallback.
+- Documented the launcher in README.md, TODO.md, and HACKATHON_NOTES.md.
+- Reran audits and package checks before commit.
+
+Context:
+tool=Command Code
+branch=main; local launcher only.

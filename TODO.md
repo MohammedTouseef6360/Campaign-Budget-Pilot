@@ -104,3 +104,7 @@
 - [x] Add `code/evidence_audit_selftest.py` and verify 15/15 checks.
 - [x] Verify `output.csv` schema remains unchanged.
 
+## Local launcher
+
+- [x] Add `START_CAMPAIGN_PILOT.bat` to start the API, UI server, and connected dashboard.
+
