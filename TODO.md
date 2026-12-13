@@ -121,3 +121,12 @@
 - [x] Regenerate the 500-row `output.csv` after browser run tests.
 - [x] Add `code/ui_language_test.py` and `code/ui_buttons_test.py`.
 
+## Real-data reconciliation
+
+- [x] Add `code/verify_real_ui_data.py`.
+- [x] Recompute performance totals from raw SQLite records.
+- [x] Verify every audit source ID exists in the supplied data.
+- [x] Fix secondary-rate weighting bug found by the checker.
+- [x] Confirm 16/16 reconciliation checks pass.
+- [x] Verify corrected values in the live browser.
+

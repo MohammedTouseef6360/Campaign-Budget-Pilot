@@ -1124,3 +1124,35 @@ Backend addition:
 - `GET /artifacts/<name>` with strict allowlist, real file bytes, CORS, content type, content disposition, and JSON 404 on unknown names or traversal.
 
 Browser run testing briefly wrote the 37-row sample output. The final `output.csv` was regenerated with `py code/main.py` and verified as 500 rows.
+
+## 44. Real-data reconciliation of dashboard panels
+
+`code/verify_real_ui_data.py` was added to check that Campaign Performance and Evidence Audit Trail match the supplied data.
+
+It recomputes performance totals directly from `delivery_report`, `outcome_reports`, and `secondary_reports` and checks:
+
+- impressions
+- clicks
+- spend
+- qualifying outcomes
+- click-through rate
+- primary goal value
+- secondary safety value
+
+It also checks that every Evidence Audit Trail source ID exists in the raw SQLite tables or the campaign brief.
+
+The first run found a real bug: the overall secondary rate was an unweighted average of per-row percentages. It is now weighted by summed numerator and denominator counts.
+
+Before fix:
+
+- `case_36`: UI showed `3.73`, raw data says `3.70`
+- `case_37`: UI showed `6.68`, raw data says `7.06`
+
+After fix:
+
+- `case_36`: `3.7`
+- `case_37`: `7.06`
+- `REAL DATA RECONCILIATION: 16/16 passed`
+- browser showed the corrected `case_36` performance and audit summary
+
+Report: `code/evaluation/real_data_reconciliation.md`.

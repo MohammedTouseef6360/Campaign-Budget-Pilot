@@ -857,3 +857,25 @@ Actions:
 Context:
 tool=Codex CLI plus Command Code browser verification
 branch=main; localhost API only; no mock data added.
+
+## [2026-12-13T03:00:00Z] REAL DATA RECONCILIATION
+
+User Prompt:
+Campaign Performance and Evidence Audit Trail should match real data so the AI interview feels correct. Verify all data and finish the work.
+
+Agent Response Summary:
+Added a raw-data reconciliation checker. It found one real bug in the overall secondary metric calculation and fixed it. All 16 reconciliation checks now pass, and the corrected values were verified in the live browser.
+
+Actions:
+- Added code/verify_real_ui_data.py.
+- Recomputed impressions, clicks, spend, outcomes, CTR, primary value, and secondary value from raw SQLite records.
+- Confirmed all Evidence Audit Trail source IDs exist in the supplied data.
+- Found unweighted secondary-rate averaging bug: case_36 3.73 vs 3.70 and case_37 6.68 vs 7.06.
+- Fixed the secondary rate to use summed numerator and denominator counts.
+- Restarted the API and confirmed API responses match the corrected builder.
+- Verified browser now shows case_36 secondary value 3.7 and plain-English audit summary.
+- Updated README, APP_BACKEND.md, BACKEND_FEATURE_MAP.md, INTERVIEW_PREP.md, HACKATHON_NOTES.md, and TODO.md.
+
+Context:
+tool=Command Code
+branch=main; localhost API only; output.csv remains 500 rows.

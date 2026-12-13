@@ -71,6 +71,9 @@ Use this document during the 30-minute AI interview. Keep answers short, specifi
 - Full evaluator checks case coverage, eligibility, caps by cutoff, budget math, and funded limits.
 - Current local result: 500 rows, zero review cases, zero budget errors, zero cap errors, zero eligibility errors, zero funded-limit failures.
 - Worked sample result: 37/37 exact allocation matches.
+- Dashboard reports are read-only views of backend records. Campaign Performance and Evidence Audit Trail do not invent or recompute decisions.
+- The overall secondary rate is weighted by summed numerator and denominator counts, not averaged across ad/scope rows, so the dashboard reconciles with raw SQLite reports.
+- `code/verify_real_ui_data.py` compares dashboard API output with raw records and confirms audit source IDs exist in the supplied data.
 
 ## Important fixes made during development
 

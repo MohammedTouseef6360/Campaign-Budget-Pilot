@@ -82,6 +82,8 @@ def build_campaign_performance(case: CaseData) -> dict[str, Any]:
     total_spend = 0.0
     total_outcomes = 0.0
     total_net_value = 0.0
+    total_secondary_numerator = 0.0
+    total_secondary_denominator = 0.0
 
     for (ad_id, scope_id), deliveries in sorted(by_ad_scope.items()):
         delivery_ids = {row["delivery_id"] for row in deliveries}
@@ -109,6 +111,8 @@ def build_campaign_performance(case: CaseData) -> dict[str, Any]:
         ]
         numerator = sum(_number(row["numerator"]) for row in secondary_rows if row.get("numerator") is not None)
         denominator = sum(_number(row["denominator"]) for row in secondary_rows if row.get("denominator") is not None)
+        total_secondary_numerator += numerator
+        total_secondary_denominator += denominator
         secondary_value = _round(100 * numerator / denominator) if denominator else None
 
         ctr = _round(100 * clicks / impressions) if impressions else None
@@ -177,8 +181,11 @@ def build_campaign_performance(case: CaseData) -> dict[str, Any]:
     else:
         overall_primary = None
 
-    secondary_values = [row["secondary"]["value"] for row in rows if row["secondary"]["value"] is not None]
-    overall_secondary = _round(sum(secondary_values) / len(secondary_values)) if secondary_values else None
+    overall_secondary = (
+        _round(100 * total_secondary_numerator / total_secondary_denominator)
+        if total_secondary_denominator
+        else None
+    )
     overall_pass = rate_pass(overall_secondary, operator, limit)
 
     router = classify_case(request)

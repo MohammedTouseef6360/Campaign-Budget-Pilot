@@ -55,6 +55,7 @@ Returns cutoff-safe Campaign Performance data for one case.
 - `rows` contains the same fields per ad and scope, plus evidence IDs and scope cap.
 - `next_test` gives the recommended test and the result that would justify spending.
 - Values come only from eligible scopes and records visible and settled by the request `as_of` cutoff. Missing or pending values are `Unavailable`; they are never guessed.
+- The overall secondary rate is weighted by summed numerator and denominator counts, so it reconciles with the raw safety reports.
 
 ### `GET /usecases`
 

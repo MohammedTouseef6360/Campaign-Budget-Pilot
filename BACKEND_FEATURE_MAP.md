@@ -403,7 +403,9 @@ Request Reader
   - Computes impressions, clicks, CTR, spend, qualifying outcomes, primary metric with status, and secondary metric with operator, limit, and Pass/Fail status.
   - Supplies recommended next-test guidance for fresh or pending-data cases.
 - **API:** `GET /performance/<case_id>`.
+- **Aggregation rule:** The overall secondary rate is computed from summed numerator and denominator counts, not by averaging per-row percentages. This makes the panel reconcile with raw source records.
 - **Self-check:** `code/performance_selftest.py` verifies real net-value math, confirmed cost-per-outcome data, and the fresh-client safe state.
+- **Reconciliation:** `code/verify_real_ui_data.py` recomputes performance totals from raw SQLite rows and confirms that audit source IDs exist in the supplied data.
 - **Connects to:** Case Router for case context, Creative Recommendation Builder for fresh-client guidance, and the JSON API for read-only delivery.
 
 ## 31. Evidence Audit Trail
