@@ -108,3 +108,16 @@
 
 - [x] Add `START_CAMPAIGN_PILOT.bat` to start the API, UI server, and connected dashboard.
 
+## Full frontend test and missing controls
+
+- [x] Test both connected dashboards against real backend data.
+- [x] Remove numeric navigation prefixes and raw metric labels from visible text.
+- [x] Fix exact case-ID search.
+- [x] Add Previous case and Next case controls.
+- [x] Add Refresh checks control using `/selfcheck` and `/evaluation`.
+- [x] Add Download output, Download code, and Download transcript controls.
+- [x] Add allowlisted `GET /artifacts/<name>` endpoint.
+- [x] Verify traversal rejection and artifact downloads.
+- [x] Regenerate the 500-row `output.csv` after browser run tests.
+- [x] Add `code/ui_language_test.py` and `code/ui_buttons_test.py`.
+

@@ -6,7 +6,7 @@
 <header><h1>Campaign Budget Pilot</h1><p>Connect to your local backend to browse cases and inspect each plan.</p></header><main>
 <section><h2>Backend connection</h2><div class="row"><div><label for="baseUrl">API base URL</label><input id="baseUrl" value="http://127.0.0.1:8765" inputmode="url" autocomplete="url"></div><button id="connect">Check connection</button></div><p id="health" class="status" role="status">Not checked yet.</p></section>
 <div class="grid"><section><h2>Router and objective summary</h2><div id="usecases" class="status">Connect to load case totals.</div></section><section><h2>Selected case summary</h2><div id="summary" class="status">Choose a case or enter a case ID.</div></section></div>
-<section><h2>Case list</h2><div id="cases" class="status">Connect to load cases.</div></section><section><h2>Open a case</h2><div class="row"><div><label for="caseId">Case ID</label><input id="caseId" placeholder="For example: case_36"></div><button id="loadPlan">Load plan</button></div><p id="planStatus" class="status" role="status"></p></section>
+<section aria-label="Case navigation and downloads"><button type="button" id="btnPrevCase">Previous case</button> <button type="button" id="btnNextCase">Next case</button> <button type="button" id="btnRefreshChecks">Refresh checks</button> <button type="button" id="btnDownloadOutput">Download output</button> <button type="button" id="btnDownloadCode">Download code</button> <button type="button" id="btnDownloadTranscript">Download transcript</button><p id="checksStatus" class="status" role="status">Checks have not been loaded.</p></section><section><h2>Case list</h2><div id="cases" class="status">Connect to load cases.</div></section><section><h2>Open a case</h2><div class="row"><div><label for="caseId">Case ID</label><input id="caseId" placeholder="Enter a loaded case ID"></div><button id="loadPlan">Load plan</button></div><p id="planStatus" class="status" role="status"></p></section>
 <section><h2>Campaign plan</h2><div id="plan" class="status">A case plan will appear here.</div></section><footer>Settings are not saved in browser storage.</footer>
 <section id="feature-buttons" aria-labelledby="feature-buttons-title" style="margin:22px 0;padding:16px;border:2px dashed #8aa0b2;border-radius:14px;background:#f6f9fb;color:#172b36">
   <h2 id="feature-buttons-title" style="margin:0 0 6px;font-size:1.05rem">Feature Buttons</h2>
@@ -40,30 +40,33 @@
 const $=id=>document.getElementById(id),base=()=>$('baseUrl').value.trim().replace(/\/+$/,'');
 async function api(path){const r=await fetch(base()+path,{headers:{Accept:'application/json'}}),d=await r.json();if(!r.ok)throw Error(d.error||`HTTP ${r.status}`);return d}
 function error(el,e){el.textContent=e.message||String(e);el.className='status error'}
-function jsonPanel(parent,title,value){const box=document.createElement('section'),h=document.createElement('h2'),pre=document.createElement('pre');h.textContent=title;pre.textContent=JSON.stringify(value,null,2);box.append(h,pre);parent.append(box)}
+function displayPlan(value,key=''){if(Array.isArray(value))return value.map(item=>displayPlan(item));if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,displayPlan(v,k)]));return /(^|_)(id|ids)$/.test(key)?value:typeof value==='string'?cpDisplay(value):value}
+function jsonPanel(parent,title,value){const box=document.createElement('section'),h=document.createElement('h2'),pre=document.createElement('pre');h.textContent=title;pre.textContent=JSON.stringify(displayPlan(value),null,2);box.append(h,pre);parent.append(box)}
 async function connect(){const el=$('health');el.textContent='Checking…';el.className='status';try{const d=await api('/health');el.textContent=`Connected: ${d.service} (${d.status})`;await Promise.all([cases(),usecases()])}catch(e){error(el,e)}}
-async function cases(){const el=$('cases');try{const d=await api('/cases?limit=50');el.replaceChildren();const p=document.createElement('p');p.className='status';p.textContent=`Showing ${d.case_ids.length} of ${d.count} cases`;el.append(p);for(const id of d.case_ids){const b=document.createElement('button');b.className='case-button';b.textContent=id;b.onclick=()=>{$('caseId').value=id;plan()};el.append(b)}}catch(e){error(el,e)}}
+let caseIds=[];
+async function cases(){const el=$('cases');try{const d=await api('/cases?limit=500');caseIds=d.case_ids||[];el.replaceChildren();const p=document.createElement('p');p.className='status';p.textContent=`Showing ${d.case_ids.length} of ${d.count} cases`;el.append(p);for(const id of d.case_ids){const b=document.createElement('button');b.className='case-button';b.textContent=id;b.onclick=()=>{$('caseId').value=id;plan()};el.append(b)}}catch(e){caseIds=[];error(el,e)}}
 async function usecases(){const el=$('usecases');try{const d=await api('/usecases');el.replaceChildren();const p=document.createElement('p');p.textContent=`${d.cases} scored cases`;el.append(p);for(const [title,items] of [['By router',d.by_router],['By objective',d.by_objective]]){const h=document.createElement('strong'),ul=document.createElement('ul');h.textContent=title;for(const [name,n] of Object.entries(items)){const li=document.createElement('li');li.textContent=`${name}: ${n}`;ul.append(li)}el.append(h,ul)}}catch(e){error(el,e)}}
 async function plan(){const id=$('caseId').value.trim();if(!id)return;const status=$('planStatus'),target=$('plan');status.textContent='Loading summary and plan…';status.className='status';try{const [s,p]=await Promise.all([api('/summary/'+encodeURIComponent(id)),api('/plan/'+encodeURIComponent(id))]);$('summary').replaceChildren();for(const [k,v] of Object.entries({Case:s.case_id,Router:s.router,Objective:s.objective,Budget:`$${Number(s.budget_usd).toLocaleString()}`,Cutoff:s.as_of})){const line=document.createElement('p'),strong=document.createElement('strong');line.className='summary-line';strong.textContent=k+': ';line.append(strong,document.createTextNode(v));$('summary').append(line)}target.replaceChildren();const overview=document.createElement('p');overview.textContent=`${JSON.parse(p.allocations_json).length} funded placement(s) · $${Number(p.unallocated_budget_usd).toLocaleString()} unallocated`;target.append(overview);const grid=document.createElement('div');grid.className='plan-grid';for(const [title,data] of [['Allocations',JSON.parse(p.allocations_json)],['Decision metrics',JSON.parse(p.decision_metrics_json).slice(0,5)],['Evidence',JSON.parse(p.evidence_refs_json)],['Comparisons',JSON.parse(p.comparisons_json)],['Creative recommendations',JSON.parse(p.creative_recommendations_json)],['Rationale',p.rationale]])jsonPanel(grid,title,data);target.append(grid);status.textContent='Plan loaded.'}catch(e){error(status,e);target.textContent='Could not load this case plan.'}}
+function moveCase(direction){if(!caseIds.length){$('planStatus').textContent='No case list is loaded. Connect to the backend first.';$('planStatus').className='status error';return}const current=$('caseId').value.trim(),index=caseIds.indexOf(current),next=Math.max(0,Math.min(caseIds.length-1,(index<0?0:index)+direction));$('caseId').value=caseIds[next];plan()}
+async function refreshChecks(){const out=$('checksStatus');out.textContent='Loading checks...';out.className='status';try{const [selfcheck,evaluation]=await Promise.all([api('/selfcheck'),api('/evaluation')]);out.textContent=JSON.stringify({selfcheck,evaluation},null,2)}catch(e){out.textContent='Could not load checks: '+(e.message||e);out.className='status error'}}
+function downloadArtifact(name){window.location.href=base()+'/artifacts/'+encodeURIComponent(name)}
+$('btnPrevCase').onclick=()=>moveCase(-1);$('btnNextCase').onclick=()=>moveCase(1);$('btnRefreshChecks').onclick=refreshChecks;$('btnDownloadOutput').onclick=()=>downloadArtifact('output.csv');$('btnDownloadCode').onclick=()=>downloadArtifact('code.zip');$('btnDownloadTranscript').onclick=()=>downloadArtifact('chat_transcript.zip');
 $('connect').onclick=connect;$('loadPlan').onclick=plan;$('caseId').addEventListener('keydown',e=>{if(e.key==='Enter')plan()});
 </script><script>window.cpMode='api';</script>
 <script>
+function cpDisplay(value){let text=String(value ?? 'Unavailable');const terms={net_value:'net value',cost_per_outcome:'cost per outcome',max_confirmed_outcomes:'confirmed outcomes',late_gift_fulfillment_rate:'late gift fulfillment rate',net_fulfilled_featured_apple_unit:'confirmed Apple gift orders',qualified_download:'qualified download',app_install:'app install'};for(const [key,label] of Object.entries(terms))text=text.replace(new RegExp(key,'g'),label);return text.replace(/\b[a-z0-9]+(?:_[a-z0-9]+)+\b/gi,match=>match.toLowerCase().replace(/_/g,' '))}
 function cpEscape(value){return String(value ?? 'Unavailable').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function cpValue(value,suffix){return value===null||value===undefined?'Unavailable':cpEscape(value)+(suffix||'')}
+function cpText(value){return cpEscape(cpDisplay(value))}
+function cpValue(value,suffix){return value===null||value===undefined?'Unavailable':cpText(value)+(suffix||'')}
 function cpOpenPerformance(){
   const panel=document.getElementById('campaign-performance-panel');
   if(!panel)return;
   panel.hidden=!panel.hidden;
-  if(panel.hidden)return;
-  if(window.cpMode==='api'){cpLoadPerformance();return}
-  document.getElementById('cp-status').textContent='No confirmed data yet';
-  document.getElementById('cp-summary').innerHTML='';
-  document.getElementById('cp-rows').innerHTML='<tr><td colspan="9">This design template uses mock data. Open 06-api-connected.html with the backend running to see real case performance.</td></tr>';
-  document.getElementById('cp-next-test').textContent='Connect to the backend to load the recommended next test.';
+  if(!panel.hidden)cpLoadPerformance();
 }
 async function cpLoadPerformance(){
   const status=document.getElementById('cp-status'),caseId=document.getElementById('caseId');
-  const id=caseId&&caseId.value?caseId.value.trim():'case_36';
+  const id=caseId&&caseId.value?caseId.value.trim():'';if(!id){status.textContent='Select a case to load campaign performance.';return}
   const root=typeof base==='function'?base():'http://127.0.0.1:8765';
   status.textContent='Loading campaign performance for '+id+'...';
   try{
@@ -87,20 +90,16 @@ async function cpLoadPerformance(){
 </script>
 
 <script>
-function eaEscape(value){return String(value ?? 'Unavailable').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function eaEscape(value){return cpText(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function eaOpenAudit(){
   const panel=document.getElementById('evidence-audit-panel');
   if(!panel)return;
   panel.hidden=!panel.hidden;
-  if(panel.hidden)return;
-  if(window.cpMode==='api'){eaLoadAudit();return}
-  document.getElementById('ea-summary').textContent='No confirmed safe evidence yet';
-  document.getElementById('ea-guidance').textContent='This design-only template uses mock data. Open 06-api-connected.html with the backend running to inspect real evidence records.';
-  document.getElementById('ea-rows').innerHTML='<tr><td colspan="7">No confirmed safe evidence yet</td></tr>';
+  if(!panel.hidden)eaLoadAudit();
 }
 async function eaLoadAudit(){
   const summary=document.getElementById('ea-summary'),caseInput=document.getElementById('caseId');
-  const id=caseInput&&caseInput.value?caseInput.value.trim():'case_36';
+  const id=caseInput&&caseInput.value?caseInput.value.trim():'';if(!id){summary.textContent='Select a case to load evidence audit.';return}
   const root=typeof base==='function'?base():'http://127.0.0.1:8765';
   summary.textContent='Loading evidence audit for '+id+'...';
   try{
@@ -114,13 +113,13 @@ function eaRenderAudit(data){
   const summary=document.getElementById('ea-summary');
   summary.textContent=data.campaign_name+' · '+data.case_id+' · Goal: '+data.client_goal+' · Safety: '+data.secondary_safety_limit+' · As of: '+data.as_of+' · Decision: '+data.decision_status+' · '+data.safe_evidence_status+' · Included '+data.summary.included+' / Excluded '+data.summary.excluded;
   const next=data.next_test||{};
-  document.getElementById('ea-guidance').innerHTML='<strong>Recommended next evidence / test:</strong> '+eaEscape(next.recommended_test||next.proposed_change||'Unavailable')+'<br><strong>Decision rule:</strong> '+eaEscape(next.decision_rule||'Unavailable');
+  document.getElementById('ea-guidance').innerHTML='<strong>Recommended next evidence / test:</strong> '+cpText(next.recommended_test||next.proposed_change||'Unavailable')+'<br><strong>Decision rule:</strong> '+cpText(next.decision_rule||'Unavailable');
   const tbody=document.getElementById('ea-rows');
   tbody.replaceChildren();
   for(const [index,item] of (data.rows||[]).entries()){
     const tr=document.createElement('tr');
     tr.style.cursor='pointer';
-    tr.innerHTML='<td>'+eaEscape(item.source_id)+'</td><td>'+eaEscape(item.source_type)+'</td><td>'+eaEscape(item.supports)+'</td><td>'+eaEscape(item.metric_value)+'</td><td><strong>'+eaEscape(item.cutoff_status)+'</strong><br><span style="color:#536975">'+eaEscape(item.cutoff_reason)+'</span></td><td>'+eaEscape(item.linked_ad||'—')+' / '+eaEscape(item.linked_scope||'—')+'</td><td>'+eaEscape(item.decision_impact)+'</td>';
+    tr.innerHTML='<td>'+cpEscape(item.source_id)+'</td><td>'+eaEscape(item.source_type)+'</td><td>'+cpText(item.supports)+'</td><td>'+cpText(item.metric_value)+'</td><td><strong>'+eaEscape(item.cutoff_status)+'</strong><br><span style="color:#536975">'+eaEscape(item.cutoff_reason)+'</span></td><td>'+cpEscape(item.linked_ad||'—')+' / '+cpEscape(item.linked_scope||'—')+'</td><td>'+cpText(item.decision_impact)+'</td>';
     tr.onclick=()=>eaShowDrawer(item);
     tbody.append(tr);
   }
@@ -130,7 +129,7 @@ function eaShowDrawer(item){
   document.getElementById('ea-drawer').hidden=false;
   document.getElementById('ea-drawer-title').textContent=item.source_id+' · '+item.source_type;
   document.getElementById('ea-drawer-rule').textContent='Cutoff check: '+item.cutoff_status+' — '+item.cutoff_reason+' (as_of '+item.as_of_rule.as_of+', settled '+item.settled+')';
-  document.getElementById('ea-drawer-impact').textContent='Decision impact: '+item.decision_impact;
+  document.getElementById('ea-drawer-impact').textContent='Decision impact: '+cpDisplay(item.decision_impact);
   document.getElementById('ea-drawer-record').textContent=JSON.stringify(item.record,null,2);
 }
 </script>

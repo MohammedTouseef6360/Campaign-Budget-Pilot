@@ -99,6 +99,30 @@ class Handler(BaseHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path.rstrip("/") or "/"
 
+        if parsed.path.startswith("/artifacts/"):
+            name = parsed.path.removeprefix("/artifacts/")
+            allowed = {"output.csv", "code.zip", "chat_transcript.zip"}
+            if name not in allowed or "/" in name or "\\" in name or parsed.path != f"/artifacts/{name}":
+                self._json(404, {"error": "artifact not found"})
+                return
+            artifact_path = (config.REPO_ROOT / name).resolve()
+            repo_root = config.REPO_ROOT.resolve()
+            if artifact_path.parent != repo_root or not artifact_path.is_file():
+                self._json(404, {"error": "artifact not found"})
+                return
+            body = artifact_path.read_bytes()
+            content_type = "text/csv; charset=utf-8" if name.endswith(".csv") else "application/zip"
+            self.send_response(200)
+            self.send_header("Content-Type", content_type)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Access-Control-Allow-Origin", "*")
+            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
+            self.send_header("Content-Disposition", f'attachment; filename="{name}"')
+            self.end_headers()
+            self.wfile.write(body)
+            return
+
         if path == "/health":
             self._json(200, {"status": "ok", "service": "campaign-budget-pilot"})
             return

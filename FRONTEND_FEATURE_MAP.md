@@ -340,6 +340,13 @@ Health check
 - **Safety:** pending, late, ineligible, or blocked evidence is marked `Excluded`; fresh clients show `No confirmed safe evidence yet` and recommended next evidence/test.
 - **Behavior:** The frontend must not invent evidence, recalculate cutoff rules, or override backend decision impact.
 
+## 24. Missing controls added after verification
+
+- **Previous case / Next case:** Move through the case IDs returned by `GET /cases` and load the selected plan through `/summary/<case_id>` and `/plan/<case_id>`.
+- **Refresh checks:** Reload real results from `GET /selfcheck` and `GET /evaluation`.
+- **Download output / Download code / Download transcript:** Call `GET /artifacts/<name>` for the three real submission files. The backend uses an allowlist and rejects traversal.
+- **Rule:** These controls never generate files or values in the browser. They only move through backend-provided case IDs or download backend-provided files.
+
 ## UI design templates
 
 The standalone connected demos are `ui-templates/06-api-connected.html` and `ui-templates/07-dribbble-connected.html`; their endpoint and dependency details are in `ui-templates/README.md`. All seven templates include the separate `Feature Buttons` section, the `Campaign Performance` button, and the `Evidence Audit Trail` button.

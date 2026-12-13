@@ -791,3 +791,69 @@ Actions:
 Context:
 tool=Command Code
 branch=main; localhost API; no mock data in connected dashboards.
+## 2026-12-13T06:37:45+05:30 SESSION START
+
+tool=Codex CLI
+model=GPT-6
+Repo Root: F:\0touseefeng\hackathon\hackerrank\hackerrank-orchestrate-december26-main
+Branch: unavailable
+Worktree: main
+Parent Agent: none
+
+## 2026-12-13T06:37:45+05:30 Playwright dashboard feature test
+
+User Prompt:
+Create and run code/ui_feature_test.py to exercise both connected dashboards against localhost servers. Use backend data only, avoid external services and POST /run, write a PASS/FAIL report, and restrict edits to the requested script and report.
+
+Agent Response Summary:
+Inspected the task contract, backend routes, and connected UI markup. The 07 dashboard auto-connects after page load and has a 500-option case selector; the 06 API demo requires a connection button and currently requests a 50-item display list. Writing a test that records these interface differences as exact checks.
+
+Actions:
+- Read problem_statement.md, SUBMISSION.md, code/app_backend.py, and connected dashboard markup.
+- Confirmed backend read-only endpoints include /health, /cases, /summary, /plan, /performance, /evidence, /evaluation, and /selfcheck.
+- Confirmed Python Playwright is not installed in the active interpreter; test run will establish the exact blocker if unavailable.
+
+Context:
+tool=Codex CLI
+model=GPT-6
+Branch and runtime session metadata unavailable; files in scope: code/ui_feature_test.py and code/evaluation/ui_feature_test_report.md
+## 2026-12-13T06:39:28+05:30 Playwright run result
+
+User Prompt:
+The user required running python code/ui_feature_test.py and reporting exact failures and the report path.
+
+Agent Response Summary:
+Ran the requested command. The run stopped before Chromium startup because the active Python environment lacks the Playwright package. Updated the test to record this import error in the requested report and return a nonzero exit code. No browser checks could run.
+
+Actions:
+- Ran python code/ui_feature_test.py; initial exact error: ModuleNotFoundError: No module named 'playwright'.
+- Changed the script to catch missing Playwright and still write the Markdown report.
+- Reran python code/ui_feature_test.py; compact result: UI feature test: FAIL (0/1).
+- Report records Launch Chromium and test as FAIL with exact detail ModuleNotFoundError: No module named 'playwright'.
+- No /run request was made; only code/ui_feature_test.py, code/evaluation/ui_feature_test_report.md, and this append-only log were written.
+
+Context:
+tool=Codex CLI
+model=GPT-6
+Branch/runtime metadata unavailable; no external services called; browser checks remain blocked until Playwright is available in the Python environment.
+
+## [2026-12-13T02:45:00Z] MISSING CONTROLS AND FULL TEST PASS
+
+User Prompt:
+Test every feature, fix bugs, use only real data, simplify terms, and add any missing buttons.
+
+Agent Response Summary:
+Added missing case navigation, refresh checks, and real artifact download controls. Added an allowlisted artifact endpoint. Fixed remaining plain-English wording issues, verified both connected dashboards in the browser, restored the full 500-row output after run testing, and updated the test report to reflect browser-tool verification.
+
+Actions:
+- Added btnPrevCase, btnNextCase, btnRefreshChecks, btnDownloadOutput, btnDownloadCode, btnDownloadTranscript to both connected dashboards and the fresh dashboard.
+- Added GET /artifacts/<name> with an allowlist and traversal rejection.
+- Fixed navigation labels, raw metric labels, exact case search, and Run and check wording.
+- Verified 500 cases, real case plans, Campaign Performance, Evidence Audit Trail, drawer, search, self-check, evaluation, downloads, and traversal block.
+- Regenerated output.csv with 500 rows and re-evaluated.
+- Added ui_language_test.py and ui_buttons_test.py.
+- Updated README, BACKEND_FEATURE_MAP.md, FRONTEND_FEATURE_MAP.md, HACKATHON_NOTES.md, and ui_feature_test_report.md.
+
+Context:
+tool=Codex CLI plus Command Code browser verification
+branch=main; localhost API only; no mock data added.

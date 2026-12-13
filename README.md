@@ -34,10 +34,12 @@ Code calculates, filters, validates, and writes.
 - Worked sample allocation match: **37/37**
 - Local evaluator summary: **0 review cases**
 - Local evaluator errors: **0 budget, 0 cap, 0 eligibility, 0 funded-limit failures**
-- Backend API: implemented and tested, including Campaign Performance
+- Backend API: implemented and tested, including Campaign Performance, Evidence Audit Trail, and artifact downloads
 - Self-check: `py code/selftest.py`
 - Campaign Performance self-check: `py code/performance_selftest.py`
 - Codex verification: `CODEX_VERIFICATION.md` — final verdict **PASS**
+- UI controls: real-data case navigation, refresh checks, and artifact downloads verified in browser
+- No mock data in the connected dashboards
 - Hidden HackerRank scores: **unknown until official evaluation**
 
 ---

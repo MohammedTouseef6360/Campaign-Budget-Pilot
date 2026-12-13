@@ -76,6 +76,15 @@ Builds and returns one validated campaign plan, for example:
 GET /plan/case_36
 ```
 
+### `GET /artifacts/<name>`
+
+Returns a real submission file for the local frontend.
+
+- Allowed names: `output.csv`, `code.zip`, `chat_transcript.zip`
+- Unknown names and path traversal return JSON 404.
+- Responses use `Content-Disposition: attachment` and CORS headers.
+- The frontend download buttons call this endpoint; no file is generated in the browser.
+
 ### `POST /run`
 
 Runs the backend and writes `output.csv`.

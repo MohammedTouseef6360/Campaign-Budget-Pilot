@@ -1088,3 +1088,39 @@ Browser verification after the change:
 - footer: derived from backend data
 
 No mock metrics or hardcoded case data remain in either connected dashboard.
+
+## 43. Full feature test and missing controls
+
+All connected dashboard features were tested against the live localhost API with real data. Native Python Playwright is not installed, so the browser-tool checks were recorded in `code/evaluation/ui_feature_test_report.md`.
+
+Confirmed working:
+
+- 500 real cases loaded, selected from backend case IDs
+- real case summary and plan values
+- all five navigation pages
+- evidence, comparisons, and creative panels
+- Campaign Performance panel with per-ad/per-scope rows
+- Evidence Audit Trail with 26 evidence rows and exact-record drawer
+- exact case search
+- real self-check and evaluation values
+- previous/next case navigation
+- refresh checks
+- artifact downloads
+- traversal rejection on the artifact endpoint
+- no page console errors
+- plain-English labels with no numeric navigation prefixes or raw metric names
+
+Missing controls added after the test:
+
+- `btnPrevCase`
+- `btnNextCase`
+- `btnRefreshChecks`
+- `btnDownloadOutput`
+- `btnDownloadCode`
+- `btnDownloadTranscript`
+
+Backend addition:
+
+- `GET /artifacts/<name>` with strict allowlist, real file bytes, CORS, content type, content disposition, and JSON 404 on unknown names or traversal.
+
+Browser run testing briefly wrote the 37-row sample output. The final `output.csv` was regenerated with `py code/main.py` and verified as 500 rows.

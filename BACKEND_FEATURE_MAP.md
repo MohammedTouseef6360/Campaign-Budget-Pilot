@@ -418,3 +418,13 @@ Request Reader
 - **API:** `GET /evidence/<case_id>`.
 - **Self-check:** `code/evidence_audit_selftest.py` verifies source IDs, cutoff states, raw records, decision impact, and fresh-client handling.
 - **Connects to:** Plan Builder for funded keys and evidence IDs, Campaign Performance for next-test guidance, and the JSON API for read-only delivery.
+
+## 32. Artifact Download Endpoint
+
+- **File:** `code/app_backend.py`
+- **What it does:** Serves the three real submission artifacts to the local frontend.
+- **Endpoint:** `GET /artifacts/<name>`.
+- **Allowlist:** `output.csv`, `code.zip`, `chat_transcript.zip`.
+- **Safety:** Unknown names and path traversal return JSON 404. Files resolve only inside the repository root.
+- **Response:** Real file bytes, correct content type, `Content-Disposition: attachment`, and CORS headers.
+- **Connects to:** Packaging, because the buttons only expose files that already exist.
