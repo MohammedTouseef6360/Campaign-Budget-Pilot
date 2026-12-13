@@ -734,3 +734,23 @@ Actions:
 Context:
 tool=Command Code
 branch=main; no external APIs called; output.csv schema unchanged.
+
+## [2026-12-13T02:10:00Z] FRESH DRIBBBLE FRONTEND CONNECTION
+
+User Prompt:
+Connect F:\0touseefeng\hackathon\hackerrank\ui-designs-fresh\06-dribbble-finance-dashboard.html to the backend using Codex and report missing features.
+
+Agent Response Summary:
+Codex CLI connected the fresh frontend to the real API. The missing Feature Buttons section, Campaign Performance panel, Evidence Audit Trail panel, and backend fetch calls were added. Mojibake and mock data were removed. The connected file was copied into the repo as ui-templates/07-dribbble-connected.html.
+
+Actions:
+- Ran Codex CLI in full-access mode with a bounded integration prompt.
+- Verified both feature buttons and panels in the browser.
+- Verified 500 real cases loaded, case_36 selected, real plan values rendered, and both panels fetched real endpoints.
+- Fixed audit summary field mapping and separator punctuation after browser review.
+- Verified sample run returned 37 rows and full run restored 500 rows.
+- Updated README, FRONTEND_FEATURE_MAP.md, HACKATHON_NOTES.md, ui-templates/README.md, and log.txt.
+
+Context:
+tool=Codex CLI for integration; Command Code for verification and documentation
+branch=main; localhost API only; output.csv restored to 500 rows.

@@ -1027,3 +1027,28 @@ UI:
 - The API-connected demo loads real `case_36` evidence: 26 rows, 21 included and 5 excluded. The drawer showed exact delivery fields, cutoff rule, and `Supports the funded ad_09 at scope_1379 decision` impact.
 
 Verification after the feature: evidence audit self-test 15/15, performance self-test 12/12, backend self-test 37/37, sample audit 37/37 allocations, evaluator 500 cases with zero errors.
+
+## 40. Fresh Dribbble-inspired frontend connection
+
+The external template at `F:\0touseefeng\hackathon\hackerrank\ui-designs-fresh\06-dribbble-finance-dashboard.html` was connected to the backend with Codex CLI and copied into the repo as `ui-templates/07-dribbble-connected.html`.
+
+Before connection it was missing:
+
+- a separate `Feature Buttons` section,
+- the `Campaign Performance` button and panel,
+- the `Evidence Audit Trail` button and panel,
+- real backend `fetch()` calls,
+- real case IDs and plan data.
+
+After connection:
+
+- configurable API base URL and health check are present;
+- 500 real cases load from `/cases`;
+- `case_36` is selected by default and plan data comes from `/summary/<case_id>` and `/plan/<case_id>`;
+- sample/full runs call `POST /run`;
+- evaluation and self-check call `/evaluation` and `/selfcheck`;
+- both feature buttons sit in the separate `Feature Buttons` section;
+- Campaign Performance and Evidence Audit Trail fetch their real endpoints and render real rows;
+- mojibake and mock data were removed.
+
+Browser verification confirmed 500 cases loaded, real `case_36` values, both panels working, exact evidence drawer fields, sample run returning 37 rows, and full run restoring 500 rows.

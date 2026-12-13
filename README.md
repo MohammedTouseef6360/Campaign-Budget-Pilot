@@ -48,7 +48,7 @@ Code calculates, filters, validates, and writes.
 |---|---|
 | `code/` | Python backend, evaluator, CLI, API, and self-check |
 | `dataset/` | Provided challenge data and campaign briefs |
-| `ui-templates/` | Five design templates plus the API-connected browser demo |
+| `ui-templates/` | Five design templates plus two API-connected browser demos |
 | `agent-trace/` | Staged coding-agent traces |
 | `output.csv` | Generated 500-row predictions |
 | `code.zip` | Submission code archive |

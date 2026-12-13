@@ -1,6 +1,6 @@
 # UI Templates
 
-This folder contains six standalone Campaign Budget Pilot templates. All files use inline CSS/JavaScript, contain no secrets, and use no external assets.
+This folder contains seven standalone Campaign Budget Pilot templates. All files use inline CSS/JavaScript, contain no secrets, and use no external runtime assets beyond the optional Google Fonts link in the Dribbble-inspired template.
 
 ## Design-only templates
 
@@ -27,3 +27,17 @@ py code/app_backend.py --host 127.0.0.1 --port 8765
 ```
 
 Then open `06-api-connected.html` in a browser. The API's CORS headers allow the local page to connect.
+
+## Dribbble-inspired connected template
+
+`07-dribbble-connected.html` is a second real API-connected frontend with a Dribbble-inspired neumorphic design. It has:
+
+- a configurable API base URL, health check, and real case list;
+- real plan rendering from `/summary/<case_id>` and `/plan/<case_id>`;
+- real run actions through `POST /run`;
+- real evaluation/self-check results from `/evaluation` and `/selfcheck`;
+- a separate `Feature Buttons` section with both `Campaign Performance` and `Evidence Audit Trail`;
+- live performance data from `/performance/<case_id>`;
+- live evidence audit rows and exact-record drawer from `/evidence/<case_id>`.
+
+It was connected with Codex CLI and verified in the browser against the local backend: 500 cases loaded, `case_36` selected, sample run returned 37 rows, and full run restored 500 rows.

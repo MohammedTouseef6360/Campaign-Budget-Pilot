@@ -342,4 +342,4 @@ Health check
 
 ## UI design templates
 
-The standalone connected demo is `ui-templates/06-api-connected.html`; its endpoint and dependency details are in `ui-templates/README.md`. All six templates include the separate `Feature Buttons` section, the `Campaign Performance` button, and the `Evidence Audit Trail` button.
+The standalone connected demos are `ui-templates/06-api-connected.html` and `ui-templates/07-dribbble-connected.html`; their endpoint and dependency details are in `ui-templates/README.md`. All seven templates include the separate `Feature Buttons` section, the `Campaign Performance` button, and the `Evidence Audit Trail` button.
