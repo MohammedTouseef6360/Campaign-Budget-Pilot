@@ -879,3 +879,24 @@ Actions:
 Context:
 tool=Command Code
 branch=main; localhost API only; output.csv remains 500 rows.
+
+## [2026-12-13T04:00:00Z] BUDGET CONTEXT FOR ALL CASES
+
+User Prompt:
+fix it in all other case also
+
+Agent Response Summary:
+Made the budget-versus-historical-spend clarification global. Added a 500-case validator and confirmed that every case reconciles its new decision budget, submitted rollout spend, unallocated budget, and historical source spend.
+
+Actions:
+- Added budget_context to Campaign Performance for every case.
+- Updated both connected Dribbble dashboards to show decision budget, recommended rollout spend, unallocated budget, and historical observed spend.
+- Relabeled Spend USD as Historical spend.
+- Added code/verify_budget_context.py.
+- Confirmed 500/500 cases passed.
+- Verified browser output for case_36.
+- Updated APP_BACKEND.md, HACKATHON_NOTES.md, INTERVIEW_PREP.md, and TODO.md.
+
+Context:
+tool=Command Code
+branch=main; localhost API only; no mock data added.

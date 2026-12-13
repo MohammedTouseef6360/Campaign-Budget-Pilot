@@ -1156,3 +1156,31 @@ After fix:
 - browser showed the corrected `case_36` performance and audit summary
 
 Report: `code/evaluation/real_data_reconciliation.md`.
+
+## 45. Budget vs historical spend clarification
+
+The user noticed that `case_36` has a $125 decision budget but Campaign Performance shows $2681.28 spend.
+
+This is correct source data, not a bug:
+
+- The request gives $125 as **new budget for the next rollout decision**.
+- `delivery_2372` and `delivery_2373` are old source records dated `2026-12-01`, each with `spend_usd = 1340.64`.
+- Together they equal $2681.28 and are valid historical evidence before the `2026-12-16` cutoff.
+- The submitted allocation for `case_36` spends $125, leaving $0 unallocated.
+
+The API now returns `budget_context` with:
+- `decision_budget_usd`: 125
+- `recommended_rollout_spend_usd`: 125
+- `unallocated_budget_usd`: 0
+- `historical_observed_spend_usd`: 2681.28
+
+The UI now labels the spend as **Historical spend** and shows the budget context above the performance cards. Browser verification confirmed:
+
+```text
+Decision budget: $125.00 · Recommended rollout spend: $125.00 · Unallocated: $0.00 · Historical observed spend: $2,681.28.
+Historical spend is past evidence, not money spent from this request's budget.
+```
+
+`code/verify_budget_context.py` was added to check this for every case. It validates that the decision budget equals the request budget, recommended rollout spend equals the submitted allocations, unallocated budget reconciles, rollout spend never exceeds budget, and historical spend is non-negative.
+
+Result: **500/500 cases passed**. Report: `code/evaluation/budget_context_report.md`.

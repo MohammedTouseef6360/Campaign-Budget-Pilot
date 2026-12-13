@@ -129,4 +129,6 @@
 - [x] Fix secondary-rate weighting bug found by the checker.
 - [x] Confirm 16/16 reconciliation checks pass.
 - [x] Verify corrected values in the live browser.
+- [x] Add `code/verify_budget_context.py` for all 500 cases.
+- [x] Verify decision budget, rollout spend, unallocated budget, and historical spend for every case.
 

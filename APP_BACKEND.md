@@ -51,7 +51,8 @@ Returns a traceable Evidence Audit Trail for one case.
 Returns cutoff-safe Campaign Performance data for one case.
 
 - `data_status` is `Confirmed (as of <date>)` or `No confirmed data yet`.
-- `summary` contains impressions, clicks, CTR, spend USD, qualifying outcomes, primary goal metric with status, and secondary safety metric with operator, limit, and Pass/Fail status.
+- `summary` contains impressions, clicks, CTR, historical observed spend from source records, qualifying outcomes, primary goal metric with status, and secondary safety metric with operator, limit, and Pass/Fail status.
+- `budget_context` separates the new `decision_budget_usd`, the `recommended_rollout_spend_usd` read from the submitted allocation, the unallocated amount, and the historical observed spend from evidence records. This prevents past delivery spend from being mistaken for money spent from the new budget.
 - `rows` contains the same fields per ad and scope, plus evidence IDs and scope cap.
 - `next_test` gives the recommended test and the result that would justify spending.
 - Values come only from eligible scopes and records visible and settled by the request `as_of` cutoff. Missing or pending values are `Unavailable`; they are never guessed.

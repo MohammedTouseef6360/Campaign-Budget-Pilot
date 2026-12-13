@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import csv
+import json
 import re
 from typing import Any
 
 from case_router import classify_case
+from config import OUTPUT_PATH
 from data_layer import CaseData, group_by, query_table
 from decision_engine import (
     as_of_visible,
@@ -35,6 +38,23 @@ def _status_for_deliveries(deliveries: list[dict[str, Any]], as_of: str) -> str:
     if not deliveries:
         return "No confirmed data yet"
     return f"Confirmed (as of {as_of})"
+
+
+def _submitted_rollout_spend(case_id: str) -> float:
+    try:
+        with OUTPUT_PATH.open("r", encoding="utf-8", newline="") as handle:
+            for row in csv.DictReader(handle):
+                if row.get("case_id") != case_id:
+                    continue
+                allocations = json.loads(row.get("allocations_json") or "[]")
+                return sum(
+                    _number(item.get("allocation_usd"))
+                    for item in allocations
+                    if isinstance(item, dict)
+                )
+    except (OSError, ValueError, TypeError):
+        return 0.0
+    return 0.0
 
 
 def build_campaign_performance(case: CaseData) -> dict[str, Any]:
@@ -198,6 +218,8 @@ def build_campaign_performance(case: CaseData) -> dict[str, Any]:
         f"Fund only if {objective.replace('_', ' ')} improves and "
         f"{secondary_metric.replace('_', ' ')} stays {operator} {limit}% after both delivery and reporting settle."
     )
+    decision_budget = _number(request.get("budget_usd"))
+    rollout_spend = _submitted_rollout_spend(case.case_id)
     if proposed is None:
         proposed = {
             "recommended_test": (
@@ -253,6 +275,13 @@ def build_campaign_performance(case: CaseData) -> dict[str, Any]:
         "success_event": success_event,
         "router": router["case_type"],
         "data_status": _status_for_deliveries(visible_deliveries, as_of),
+        "budget_context": {
+            "decision_budget_usd": _round(decision_budget),
+            "recommended_rollout_spend_usd": _round(rollout_spend),
+            "unallocated_budget_usd": _round(decision_budget - rollout_spend),
+            "historical_observed_spend_usd": _round(total_spend),
+            "meaning": "Decision budget is new money for this request. Historical observed spend is past delivery evidence, not money spent from this budget.",
+        },
         "summary": summary,
         "rows": rows,
         "next_test": proposed,

@@ -74,6 +74,7 @@ Use this document during the 30-minute AI interview. Keep answers short, specifi
 - Dashboard reports are read-only views of backend records. Campaign Performance and Evidence Audit Trail do not invent or recompute decisions.
 - The overall secondary rate is weighted by summed numerator and denominator counts, not averaged across ad/scope rows, so the dashboard reconciles with raw SQLite reports.
 - `code/verify_real_ui_data.py` compares dashboard API output with raw records and confirms audit source IDs exist in the supplied data.
+- If asked why a case with a $125 budget shows $2681.28 spend in Campaign Performance: that value is historical spend from old delivery records used as evidence. The new decision budget is shown separately in `budget_context`; for `case_36`, the submitted rollout spends $125 and leaves $0 unallocated.
 
 ## Important fixes made during development
 
