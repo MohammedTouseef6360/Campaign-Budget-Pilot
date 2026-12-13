@@ -280,7 +280,7 @@ button,input,select{font:inherit;color:inherit}
 }
 .chart-loading{
   position:absolute; inset:0; display:none; align-items:flex-end; gap:28px;
-  padding:24px 24px 68px; background:rgba(233,2Unavailable,242,.92); z-index:6; backdrop-filter:blur(2px);
+  padding:24px 24px 68px; background:rgba(233,242,242,.92); z-index:6; backdrop-filter:blur(2px);
 }
 .chart-loading.show{display:flex}
 .chart-loading .skel{
@@ -482,9 +482,9 @@ tbody td:last-child{border-radius:0 14px 14px 0}
 
     <div class="side-block">
       <div class="k">Self-check</div>
-      <div class="v">Unavailable</div>
+      <div class="v" id="selfCheckStatus">Not loaded</div>
       <div class="n">Connect to load backend self-check results.</div>
-      <div class="side-pill"><span class="dot"></span>All good</div>
+      <div class="side-pill"><span class="dot"></span><span id="sideCheckPill">Not loaded</span></div>
     </div>
   </aside>
 
@@ -496,8 +496,8 @@ tbody td:last-child{border-radius:0 14px 14px 0}
     </section>
     <div class="topbar reveal r1">
       <div>
-        <div class="page-kicker" id="pageKicker">Unavailable · cutoff 2026-12-10 · standard_allocation</div>
-        <h1 class="page-title"><span id="pageHeading">Money overview</span> <span class="soft" id="titleCase">/ Unavailable</span></h1>
+        <div class="page-kicker" id="pageKicker">Awaiting backend data</div>
+        <h1 class="page-title"><span id="pageHeading">Money overview</span> <span class="soft" id="titleCase">/ Not loaded</span></h1>
       </div>
       <div class="topbar-right">
         <select class="select" id="caseSelect" onchange="pick(this.value)"></select>
@@ -556,14 +556,14 @@ tbody td:last-child{border-radius:0 14px 14px 0}
         <article class="card card-pad reveal r4">
           <div class="card-head">
             <div class="card-label">Case info</div>
-            <span class="badge-accent" id="routerBadge">standard_allocation</span>
+            <span class="badge-accent" id="routerBadge">Not loaded</span>
           </div>
           <div class="meta-list">
             <div class="meta-row"><span class="k">Case ID</span><span class="v mono" id="mCase">Unavailable</span></div>
             <div class="meta-row"><span class="k">Campaign</span><span class="v" id="mCampaign">Unavailable</span></div>
             <div class="meta-row"><span class="k">Goal</span><span class="v" id="mObjective">cost_per_outcome</span></div>
             <div class="meta-row"><span class="k">Limit rule</span><span class="v" id="mSecondary">CPA &lt;= $45</span></div>
-            <div class="meta-row"><span class="k">Cutoff date</span><span class="v" id="mCutoff">2026-12-10</span></div>
+            <div class="meta-row"><span class="k">Cutoff date</span><span class="v" id="mCutoff">Not loaded</span></div>
           </div>
         </article>
       </section>
@@ -635,9 +635,9 @@ tbody td:last-child{border-radius:0 14px 14px 0}
           <div class="card-head">
             <div>
               <div class="card-label">Selected case</div>
-              <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:6px" id="caseDetailTitle">Unavailable</div>
+              <div style="font-size:22px;font-weight:800;letter-spacing:-.02em;margin-top:6px" id="caseDetailTitle">Not loaded</div>
             </div>
-            <span class="badge-accent" id="caseDetailBadge">standard_allocation</span>
+            <span class="badge-accent" id="caseDetailBadge">Not loaded</span>
           </div>
           <div class="stack">
             <div class="info-box"><div class="h">What this case wants</div><div class="p" id="caseWant"></div></div>
@@ -708,7 +708,7 @@ tbody td:last-child{border-radius:0 14px 14px 0}
     <section class="page" id="page-run">
       <div class="three-col">
         <article class="card card-pad reveal r2"><div class="card-label">Connection</div><div class="big-stat" style="font-size:28px">Connected</div><div class="money-sub">Service: campaign-budget-pilot</div><div class="side-pill" style="margin-top:14px"><span class="dot"></span>Healthy</div></article>
-        <article class="card card-pad reveal r3"><div class="card-label">Self-check</div><div class="big-stat">Unavailable</div><div class="money-sub">Exact matches on worked cases</div></article>
+        <article class="card card-pad reveal r3"><div class="card-label">Self-check</div><div class="big-stat" id="selfCheckExact">Not loaded</div><div class="money-sub">Exact matches on worked cases</div></article>
         <article class="card card-pad reveal r4"><div class="card-label">Check report</div><div class="big-stat" style="font-size:28px">0 errors</div><div class="money-sub">Budget, cap, rule, and limit checks</div></article>
       </div>
       <div class="two-col">
@@ -772,7 +772,7 @@ Press a button to start.</div>
       <aside class="detail-drawer" id="auditDrawer" hidden><button class="btn" onclick="$('auditDrawer').hidden=true">Close detail</button><h3 id="auditDrawerTitle"></h3><p id="auditDrawerRule"></p><p id="auditDrawerImpact"></p><pre id="auditDrawerRecord"></pre></aside>
     </section>
     <div class="footer-note">
-      <div id="footLeft">Unavailable · Unavailable · cost_per_outcome · cutoff 2026-12-10</div>
+      <div id="footLeft">Awaiting backend data</div>
       <div>Only values returned by the connected backend are shown.</div>
     </div>
   </main>
@@ -789,7 +789,7 @@ async function api(path,options={}){const res=await fetch(apiBase()+path,{header
 function status(el,msg,error=false){if(el){el.textContent=msg;el.classList.toggle('error',error)}}
 function showPage(page){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+page));document.querySelectorAll('.nav-item[data-page]').forEach(n=>n.classList.toggle('active',n.dataset.page===page));const names={overview:'Money overview',cases:'Cases',metrics:'Metrics',evidence:'Proof',run:'Run & check'};$('pageHeading').textContent=names[page]||'Money overview';if(page==='overview')setTimeout(animateGraph,120)}
 function renderCaseList(){const q=($('search').value||'').toLowerCase().trim();const filtered=CASES.filter(c=>c.id.toLowerCase().includes(q));$('caseList').innerHTML=filtered.map(c=>`<button class="case-item ${c.id===active?'active':''}" onclick="pick('${safe(c.id)}')"><div class="case-top"><span class="case-id">${safe(c.id)}</span><span class="case-tag">Backend</span></div></button>`).join('')||'<div class="api-status">Connect to load cases.</div>'; $('caseSelect').innerHTML=CASES.map(c=>`<option value="${safe(c.id)}" ${c.id===active?'selected':''}>${safe(c.id)}</option>`).join('');$('caseTableBody').innerHTML=CASES.map(c=>`<tr onclick="pick('${safe(c.id)}')" style="cursor:pointer"><td class="mono">${safe(c.id)}</td><td colspan="4">Select to load summary and plan</td></tr>`).join('')}
-async function connectBackend(){const b=$('connectButton');b.disabled=true;status($('healthStatus'),'Checking backend health?');try{const h=await api('/health');status($('healthStatus'),`Connected: ${h.service||'backend'} (${h.status||'healthy'}). Loading cases?`);const d=await api('/cases?limit=500');const ids=d.case_ids||[];CASES=ids.map(id=>({id}));if(!CASES.length)throw new Error('Backend returned no cases.');active=ids.includes('case_36')?'case_36':ids[0];renderCaseList();await loadCase(active);status($('healthStatus'),`Connected to ${h.service||'backend'} · ${ids.length} cases loaded.`);await loadEvaluation()}catch(e){status($('healthStatus'),`Connection failed: ${e.message}`,true);$('connectionBadge').textContent='Offline';CASES=[];active='';renderCaseList();clearPlan()}finally{b.disabled=false}}
+async function connectBackend(){const b=$('connectButton');b.disabled=true;status($('healthStatus'),'Checking backend health…');try{let h=null;for(let attempt=0;attempt<10;attempt++){try{h=await api('/health');break}catch(e){if(attempt===9)throw e;await new Promise(r=>setTimeout(r,500))}}status($('healthStatus'),`Connected: ${h.service||'backend'} (${h.status||'healthy'}). Loading cases…`);const d=await api('/cases?limit=500');const ids=d.case_ids||[];CASES=ids.map(id=>({id}));if(!CASES.length)throw new Error('Backend returned no cases.');active=ids[0];renderCaseList();await loadCase(active);status($('healthStatus'),`Connected to ${h.service||'backend'} · ${ids.length} cases loaded.`);await loadEvaluation()}catch(e){status($('healthStatus'),`Connection failed: ${e.message}`,true);$('connectionBadge').textContent='Offline';CASES=[];active='';renderCaseList();clearPlan()}finally{b.disabled=false}}
 function clearPlan(){['heroAlloc','heroBudget','heroCase','miniAlloc','miniUnalloc','mCase','mCampaign','mObjective','mSecondary','mCutoff','pageKicker','titleCase','caseDetailTitle','caseDetailBadge','caseWant','caseReason','caseMoney','rationale','recon'].forEach(id=>{if($(id))$(id).textContent='Unavailable'});$('allocBody').innerHTML='<tr><td colspan="5">Connect to the backend to load a plan.</td></tr>'; $('metricsBody').innerHTML='<tr><td colspan="6">Unavailable</td></tr>';$('detail').textContent='Unavailable';$('barChart').innerHTML='';$('chartTitle').textContent='No plan loaded';$('caseTableBody').innerHTML='<tr><td colspan="5">No cases loaded.</td></tr>'}
 async function pick(id){active=id;$('caseSelect').value=id;renderCaseList();await loadCase(id)}
 async function loadCase(id){if(!id)return;active=id;renderCaseList();try{const [s,p]=await Promise.all([api('/summary/'+encodeURIComponent(id)),api('/plan/'+encodeURIComponent(id))]);currentSummary=s;currentPlan=p;render();status($('healthStatus'),`Connected · ${CASES.length} cases · selected ${id}`);if(!$('performancePanel').hidden)loadPerformance();if(!$('auditPanel').hidden)loadAudit()}catch(e){currentSummary=currentPlan=null;clearPlan();status($('healthStatus'),`Could not load ${id}: ${e.message}`,true)}}
@@ -798,14 +798,14 @@ function render(){if(!currentSummary||!currentPlan)return;const s=currentSummary
 function renderDetail(){if(!currentPlan){$('detail').textContent='Connect and select a case to load backend data.';return}const key={evidence:'evidence_refs_json',comparisons:'comparisons_json',creative:'creative_recommendations_json'}[tab],items=parsed(currentPlan[key]);$('detail').innerHTML=items.map((x,i)=>`<div class="detail-item" style="animation-delay:${i*.04}s"><h4>${safe(x.title||x.name||x.source_id||x.ad_variant_id||`${tab} ${i+1}`)}</h4><p>${safe(x.description||x.rationale||x.recommendation||x.summary||'')}</p><div class="detail-kv">${Object.entries(x).filter(([k])=>!['title','name','description','rationale','recommendation','summary'].includes(k)).map(([k,v])=>`<div class="k">${safe(k)}</div><div class="v">${safe(typeof v==='object'?JSON.stringify(v):v)}</div>`).join('')}</div></div>`).join('')||'<div class="api-status">No records returned for this section.</div>'}
 function animateGraph(){/* chart bars are populated from the current backend plan */}function pulseValue(el){if(el){el.classList.remove('value-pop');void el.offsetWidth;el.classList.add('value-pop')}}
 async function runPlan(sample){const buttons=document.querySelectorAll('#btnSample,#btnFull,.topbar-right .btn');buttons.forEach(b=>b.disabled=true);$('runStatus')&&($('runStatus').textContent='Submitting run…');$('runLog').textContent='Waiting for backend response…';$('loaderTitle').textContent='Waiting for backend';$('loaderSub').textContent='No simulated progress; showing the server response.';$('runLoader').classList.add('show');try{const result=await api('/run',{method:'POST',body:JSON.stringify({sample})});$('runLoader').classList.remove('show');$('runStatus')&&($('runStatus').textContent='Run completed');$('runLog').textContent=JSON.stringify(result,null,2);if($('healthStatus'))status($('healthStatus'),`Run completed: ${result.rows??'response received'} row(s).`)}catch(e){$('runLoader').classList.remove('show');$('runStatus')&&($('runStatus').textContent='Run failed');$('runLog').textContent=`Run failed: ${e.message}`;status($('healthStatus'),`Run failed: ${e.message}`,true)}finally{buttons.forEach(b=>b.disabled=false)}}
-async function loadEvaluation(){try{const [ev,sc]=await Promise.all([api('/evaluation'),api('/selfcheck')]);$('evalList').innerHTML=`<div class="info-box"><div class="h">Evaluation</div><div class="p">${safe(ev.summary||'No evaluation summary available.')}</div><div class="detail-kv"><div class="k">Report</div><div class="v">${ev.evaluation_available?'Available':'Unavailable'}</div><div class="k">Usage report</div><div class="v">${ev.usage_report_available?'Available':'Unavailable'}</div></div></div><div class="info-box"><div class="h">Self-check</div><div class="p">Checked: ${safe(sc.checked)} · Exact matches: ${safe(sc.exact_matches)}</div><div class="p">Failures: ${safe(JSON.stringify(sc.failures??[]))}</div></div>`}catch(e){$('evalList').innerHTML=`<div class="info-box">Evaluation unavailable: ${safe(e.message)}</div>`}}
+async function loadEvaluation(){try{const [ev,sc]=await Promise.all([api('/evaluation'),api('/selfcheck')]);$('selfCheckStatus').textContent=sc.checked?'Loaded':'Not loaded';$('sideCheckPill').textContent=(sc.failures&&sc.failures.length)?'Has failures':'Loaded';$('selfCheckExact').textContent=sc.exact_matches??'Not loaded';$('evalList').innerHTML=`<div class="info-box"><div class="h">Evaluation</div><div class="p">${safe(ev.summary||'No evaluation summary available.')}</div><div class="detail-kv"><div class="k">Report</div><div class="v">${ev.evaluation_available?'Available':'Unavailable'}</div><div class="k">Usage report</div><div class="v">${ev.usage_report_available?'Available':'Unavailable'}</div></div></div><div class="info-box"><div class="h">Self-check</div><div class="p">Checked: ${safe(sc.checked)} · Exact matches: ${safe(sc.exact_matches)}</div><div class="p">Failures: ${safe(JSON.stringify(sc.failures??[]))}</div></div>`}catch(e){$('selfCheckStatus').textContent='Not loaded';$('sideCheckPill').textContent='Not loaded';$('selfCheckExact').textContent='Not loaded';$('evalList').innerHTML=`<div class="info-box">Evaluation unavailable: ${safe(e.message)}</div>`}}
 function toggleFeature(id){const p=$(id);p.hidden=!p.hidden}
 const value=(x)=>x===null||x===undefined||x===''?'Unavailable':safe(x);
 async function loadPerformance(){const panel=$('performancePanel');if(panel.hidden)return;if(!active){$('performanceStatus').textContent='Connect and select a case';return}$('performanceStatus').textContent='Loading…';$('performanceSummary').innerHTML='';$('performanceRows').innerHTML='';try{const d=await api('/performance/'+encodeURIComponent(active));currentPerformance=d;const s=d.summary||{};$('performanceStatus').textContent=d.data_status||'No confirmed data yet';$('performanceSummary').innerHTML=[['Impressions',s.impressions],['Clicks',s.clicks],['CTR',s.ctr_pct===null||s.ctr_pct===undefined?'Unavailable':s.ctr_pct+'%'],['Spend USD',s.spend_usd],['Qualifying outcomes',s.qualifying_outcomes],['Primary goal',`${s.primary?.name||'Unavailable'}: ${s.primary?.value??'Unavailable'} (${s.primary?.status||'Unavailable'})`],['Secondary metric',`${s.secondary?.name||'Unavailable'} ${s.secondary?.value??'Unavailable'} ${s.secondary?.operator||''} ${s.secondary?.limit??''} · ${s.secondary?.status||'Unavailable'}`]].map(([k,v])=>`<div class="budget-pill"><div class="mini-label">${safe(k)}</div><div class="mini-value" style="font-size:15px">${value(v)}</div></div>`).join('');$('performanceRows').innerHTML=(d.rows||[]).map(r=>`<tr><td>${value(r.ad_variant_id)}<span class="td-sub">${value(r.scope?.scope_id)}</span></td><td>${value(r.impressions)}</td><td>${value(r.clicks)}</td><td>${r.ctr_pct==null?'Unavailable':safe(r.ctr_pct)+'%'}</td><td>${value(r.spend_usd)}</td><td>${value(r.qualifying_outcomes)}</td><td>${value(r.primary?.name)}: ${value(r.primary?.value)} (${value(r.primary?.status)})</td><td>${value(r.secondary?.name)} ${value(r.secondary?.operator)} ${value(r.secondary?.limit)} · ${value(r.secondary?.status)}</td><td>${value(r.data_status)}</td></tr>`).join('')||'<tr><td colspan="9">No confirmed data yet</td></tr>';const n=d.next_test||{};$('performanceNext').innerHTML=`<strong>Next test guidance:</strong> ${value(n.recommended_test||n.proposed_change)}<br><strong>Decision rule:</strong> ${value(n.decision_rule)}`}catch(e){$('performanceStatus').textContent='Unavailable · '+e.message;$('performanceRows').innerHTML='<tr><td colspan="9">No confirmed data yet</td></tr>'}}
 async function loadAudit(){const panel=$('auditPanel');if(panel.hidden)return;if(!active){$('auditCount').textContent='Connect and select a case';return}$('auditCount').textContent='Loading…';try{const d=await api('/evidence/'+encodeURIComponent(active));currentAudit=d;const s=d.summary||{};$('auditSummary').textContent=[d.campaign_name||'Campaign',d.case_id,`Goal: ${d.client_goal||'Unavailable'}`,`Safety: ${d.secondary_safety_limit||'Unavailable'}`,`As of: ${d.as_of||'Unavailable'}`,`Decision: ${d.decision_status||'Unavailable'}`].filter(Boolean).join(' · ');$('auditCount').textContent=`Included ${s.included??'Unavailable'} / Excluded ${s.excluded??'Unavailable'} · ${d.safe_evidence_status||'No confirmed safe evidence yet'}`;const n=d.next_test||{};$('auditGuidance').innerHTML=`<strong>Recommended next evidence / test:</strong> ${value(n.recommended_test||n.proposed_change)}<br><strong>Decision rule:</strong> ${value(n.decision_rule)}`;$('auditRows').innerHTML=(d.rows||[]).map((r,i)=>`<tr class="audit-row" onclick="showAuditRow(${i})"><td>${value(r.source_id)}</td><td>${value(r.source_type)}</td><td>${value(r.supports)}</td><td>${value(r.metric_value)}</td><td>${value(r.cutoff_status)}<span class="td-sub">${value(r.cutoff_reason)}</span></td><td>${value(r.linked_ad)} / ${value(r.linked_scope)}</td><td>${value(r.decision_impact)}</td></tr>`).join('')||'<tr><td colspan="7">No confirmed safe evidence yet</td></tr>'}catch(e){$('auditCount').textContent='Unavailable · '+e.message;$('auditRows').innerHTML='<tr><td colspan="7">Evidence audit unavailable.</td></tr>'}}
 function showAuditRow(i){const r=currentAudit?.rows?.[i];if(!r)return;$('auditDrawer').hidden=false;$('auditDrawerTitle').textContent=`${r.source_id||'Unavailable'} · ${r.source_type||'Unavailable'}`;$('auditDrawerRule').textContent=`As-of rule: ${r.as_of_rule?JSON.stringify(r.as_of_rule):r.cutoff_status+' · '+(r.cutoff_reason||'Unavailable')} · record date ${r.as_of||'Unavailable'} · settled ${r.settled??'Unavailable'}`;$('auditDrawerImpact').textContent=`Decision impact: ${r.decision_impact||'Unavailable'}`;$('auditDrawerRecord').textContent=JSON.stringify(r.record??r,null,2)}
 document.addEventListener('click',e=>{const btn=e.target.closest('.btn');if(!btn)return;const ripple=document.createElement('span');ripple.className='ripple';const rect=btn.getBoundingClientRect(),size=Math.max(rect.width,rect.height);ripple.style.width=ripple.style.height=size+'px';ripple.style.left=(e.clientX-rect.left-size/2)+'px';ripple.style.top=(e.clientY-rect.top-size/2)+'px';btn.appendChild(ripple);setTimeout(()=>ripple.remove(),600)});
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));$('caseList').innerHTML='<div class="api-status">Connect to load real cases.</div>';clearPlan();
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setTab(b.dataset.tab)));$('caseList').innerHTML='<div class="api-status">Connecting to backend…</div>';clearPlan();connectBackend();
 </script>
 </body>
 </html>

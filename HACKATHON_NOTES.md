@@ -1063,3 +1063,28 @@ Added `START_CAMPAIGN_PILOT.bat` at the repo root.
 - Prints the API health URL, UI URL, and alternate `06-api-connected.html` URL.
 - Uses `py` when available, then falls back to `python`.
 - Supports `START_CAMPAIGN_PILOT.bat NO_PAUSE` for non-interactive use.
+
+## 42. No mock data in connected dashboards
+
+Both connected dashboards now auto-connect on load, retry health checks, and take the selected case from the first case ID returned by `/cases`.
+
+Removed from both `ui-designs-fresh/06-dribbble-finance-dashboard.html` and `ui-templates/07-dribbble-connected.html`:
+
+- hardcoded `case_36` default selection,
+- hardcoded cutoff date `2026-12-10`,
+- hardcoded router label `standard_allocation`,
+- hardcoded `All good` status,
+- static self-check values,
+- static footer text,
+- corrupting `2Unavailable` CSS fragment.
+
+Browser verification after the change:
+
+- health: `Connected to campaign-budget-pilot · 500 cases loaded`
+- selected case: `case_36` from backend `/cases`
+- cutoff: `2026-12-16` from backend `/summary`
+- router: `net_value` from backend
+- self-check: `Loaded`, exact matches `37` from `/selfcheck`
+- footer: derived from backend data
+
+No mock metrics or hardcoded case data remain in either connected dashboard.

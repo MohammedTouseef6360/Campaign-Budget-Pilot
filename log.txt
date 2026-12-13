@@ -771,3 +771,23 @@ Actions:
 Context:
 tool=Command Code
 branch=main; local launcher only.
+
+## [2026-12-13T02:35:00Z] REMOVE MOCK DATA FROM CONNECTED UI
+
+User Prompt:
+Do not add any mock data or hardcoded data in it; use all real data.
+
+Agent Response Summary:
+Removed hardcoded case selection, cutoff dates, router labels, static status pills, and static self-check values from both connected dashboards. The UI now auto-connects and renders only backend-derived values.
+
+Actions:
+- Added retrying auto-connect on page load.
+- Selected the first case ID returned by /cases instead of hardcoded case_36.
+- Replaced hardcoded cutoff/router/footer/self-check text with backend-driven fields.
+- Fixed the corrupted CSS fragment.
+- Verified in browser: 500 real cases loaded, case_36 selected from backend, cutoff 2026-12-16, router net_value, self-check 37.
+- Updated HACKATHON_NOTES.md.
+
+Context:
+tool=Command Code
+branch=main; localhost API; no mock data in connected dashboards.
